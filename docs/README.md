@@ -19,6 +19,7 @@ Do not use historical acceptance reports as installation instructions.
 | Symbols | [symbolication.md](symbolication.md) |
 | Publishing | [publishing.md](publishing.md) |
 | Development checks | [contributing.md](contributing.md) |
+| Development tasks | [Backlog](tasks/development_v1.md) and [completed work](tasks/development_completed_v1.md) |
 | Release history | [release-history.md](release-history.md) |
 
 ## Historical evidence

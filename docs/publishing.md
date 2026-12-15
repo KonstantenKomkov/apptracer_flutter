@@ -23,6 +23,39 @@ resolved both facade and desktop 2.0.0 from pub.dev and passed analysis.
 On Flutter Aurora 3.41.4, an external consumer resolved the same six hosted
 packages plus the source adapter, passed analysis and built an aarch64 release RPM.
 
+<a id="release-verification-2026-12-15"></a>
+
+### Release verification on 2026-12-15
+
+The [macOS release consumer](macos-lifecycle-acceptance.md#task-11) resolved
+all seven packages from pub.dev without overrides. The downloaded archives
+matched the SHA-256 values in its lockfile and the publication tables.
+All 358 regular files matched their respective release commits.
+
+| Release commit | Packages installed together |
+|---|---|
+| `675f2a5` | facade 2.0.0 and platform interface 0.3.1 |
+| [`6f0f054`](#coordinated-desktop-200-release) | desktop 2.0.0, Android 0.5.0, iOS 0.3.0, Web 0.3.0 and HTTP 0.3.0 |
+
+The [Aurora source adapter](aurora-release.md) is distributed separately at
+`v2.0.0`. The two packages published from that tag passed fresh dry runs with
+zero warnings. To reproduce them from the repository root, export outside the
+checkout so Git ignore rules for build directories cannot hide package files.
+
+```sh
+set -e
+out=$(mktemp -d)
+git archive v2.0.0 packages/apptracer_flutter packages/apptracer_flutter_platform_interface | tar -xf - -C "$out"
+for name in apptracer_flutter_platform_interface apptracer_flutter; do
+  (
+    cd "$out/packages/$name"
+    find . -name pubspec_overrides.yaml -delete
+    flutter pub get --no-example
+    dart pub publish --dry-run
+  )
+done
+```
+
 ## Coordinated desktop 2.0.0 release
 
 Facade 1.5.0 and desktop 2.0.0 use platform interface 0.3.0. The interface

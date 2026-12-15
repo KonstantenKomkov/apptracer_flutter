@@ -289,15 +289,15 @@ restricts PATH to Windows/System32 and verifies filtering/deduplication/source
 frames/clear. This does not replace clean-machine testing.
 [Local results and publication boundary](windows-local-acceptance.md).
 
-Run the hosted consumer with the coordinated release versions:
+Run the hosted consumer with facade 2.0.0 and desktop 2.0.0 by selecting both versions explicitly.
 
 ```powershell
-python -X utf8 tool/check_windows_consumer.py --hosted-desktop 2.0.0 --facade-version 1.5.0 --output build/windows-consumer-published --dump-syms D:\Tools\Symbols\dump-syms\dump_syms.exe
+python -X utf8 tool/check_windows_consumer.py --hosted-desktop 2.0.0 --facade-version 2.0.0 --output build/windows-consumer-published --dump-syms D:\Tools\Symbols\dump-syms\dump_syms.exe
 ```
 
-This mode checks that every Tracer dependency resolves from pub.dev; it creates
-no source export or dependency override. The publication record in
-[publishing.md](publishing.md) tracks the result.
+This mode checks that every Tracer dependency resolves from pub.dev without
+source exports or dependency overrides. See the [platform matrix](platform-matrix.md)
+for the versions covered by Windows runtime checks.
 
 ## Reproducible consumer and package check
 
