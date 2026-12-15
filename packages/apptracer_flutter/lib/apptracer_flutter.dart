@@ -35,6 +35,7 @@ import 'package:flutter/widgets.dart';
 
 import 'src/tracer_client.dart';
 
+export 'src/navigation_observer.dart';
 export 'package:apptracer_flutter_platform_interface/apptracer_flutter_platform_interface.dart'
     show
         BeforeBreadcrumbCallback,

@@ -186,3 +186,27 @@ Release-specific pause/resume и diagnostic APIs вынесены в
 
 MIT. SDK вендора лицензируются отдельно, см.
 [legal.md](https://github.com/KonstantenKomkov/apptracer_flutter/blob/main/docs/legal.md).
+
+### История навигации
+
+Передайте отдельный `TracerNavigatorObserver()` каждому навигатору через
+`MaterialApp.navigatorObservers`. Для приложения с `go_router` используйте
+именованные маршруты и укажите наблюдателя при создании роутера.
+
+```dart
+final router = GoRouter(
+  observers: [
+    TracerNavigatorObserver(
+      filterName: (name) => name.startsWith('/orders/') ? '/orders/:id' : name,
+    ),
+  ],
+  routes: [
+    GoRoute(path: '/', name: 'home', builder: (_, __) => const HomePage()),
+    GoRoute(path: '/orders/:id', name: 'order', builder: (_, __) => const OrderPage()),
+  ],
+);
+```
+
+Записываются только имена экранов без query, фрагментов и arguments.
+Для динамических путей замените идентификаторы шаблоном в `filterName`.
+Возврат `null` скрывает имя. К записи применяется `beforeBreadcrumb`.
