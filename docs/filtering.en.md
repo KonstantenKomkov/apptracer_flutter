@@ -38,16 +38,19 @@ TracerOptions(
 )
 ```
 
-Facade 1.5.0 exposes `TracerOptions.filterErrorPolicy`. Return `null` to drop an event or breadcrumb. By default, `sendOriginal` keeps
-the original value when a hook throws. For fail-closed filtering, set
-`TracerFilterErrorPolicy.drop` as shown above: the failed filter is not called
-again, and original data reaches neither platform events/raw stacks nor the
-Dart/native breadcrumb buffers.
+Returning `null` drops the event or breadcrumb under either policy. When
+`beforeSend` or `beforeBreadcrumb` throws, the facade applies
+`TracerOptions.filterErrorPolicy`.
 
-Debug diagnostics for filter failures use fixed messages without exception text
-or event data. This policy covers Dart filters only; it does not filter native
-crashes or data already recorded by a native SDK, and it does not replace auditing
-your event data. The current default is preserved pending a separate API 2.0 decision.
+- `sendOriginal` is the default and keeps the original value. An enabled
+  `privacyFilter` then masks it.
+- `drop` discards the value without retrying the hook. The event and raw stack
+  never reach the adapter. A discarded breadcrumb stays out of both the Dart
+  buffer and the native log.
+
+Debug messages omit the exception text and event data. The policy covers
+only these two Dart callbacks. Audit native crashes and data already recorded
+by the SDK separately.
 
 Starting with facade 1.4.0, events snapshot their custom keys, breadcrumbs and
 stack frames. To clear Flutter metadata in `beforeSend`, return

@@ -189,7 +189,9 @@ class TracerOptions {
 
   /// Whether a throwing [beforeSend] or [beforeBreadcrumb] keeps or drops the
   /// original Dart value. Defaults to [TracerFilterErrorPolicy.sendOriginal]
-  /// for compatibility; reconsider this default before API 2.0.
+  /// for compatibility. [TracerFilterErrorPolicy.drop] discards the value
+  /// without retrying the failed hook. A null result always discards it.
+  /// [privacyFilter] also applies to values kept after hook failures.
   ///
   /// This policy cannot filter native crashes or data already captured by a
   /// native SDK. Applications remain responsible for auditing their event data.
