@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:apptracer_flutter/apptracer_flutter.dart';
 import 'package:apptracer_flutter/src/tracer_client.dart';
 import 'package:flutter/material.dart';
@@ -27,9 +29,10 @@ void main() {
           settings: settings, builder: (_) => const SizedBox()),
     ));
     final nav = key.currentState!;
-    nav.pushNamed<void>('/user/private?secret=private', arguments: 'private');
+    unawaited(nav.pushNamed<void>('/user/private?secret=private',
+        arguments: 'private'));
     await tester.pumpAndSettle();
-    nav.pushReplacementNamed<void, void>('/cart#private');
+    unawaited(nav.pushReplacementNamed<void, void>('/cart#private'));
     await tester.pumpAndSettle();
     nav.pop();
     await tester.pumpAndSettle();
