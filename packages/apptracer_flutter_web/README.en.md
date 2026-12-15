@@ -37,3 +37,10 @@ Consequences:
   `localStorage` under `apptracer_flutter.deviceId`, surviving a reload. In a
   private window, or with site data blocked, it lives as long as the tab. It is
   the only identifier this package invents.
+
+## Queue support
+
+With facade 2.1.0 and transport 0.3.1, `Tracer.getQueueState()` returns pending
+event and byte counts. `Tracer.flush(timeout: const Duration(seconds: 5))`
+respects retry delays. An empty queue can include discarded events.
+Use delivery diagnostics to distinguish the outcomes.

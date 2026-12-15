@@ -7,6 +7,11 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the version is below `1.0.0`, a breaking change bumps the minor version,
 as pub.dev expects.
 
+## 0.3.1 - 2026-12-15
+
+- Expose pending event counts, byte totals and deadline-aware queue flushing.
+- Cancel pending delivery on consent withdrawal and preserve retry deadlines.
+
 ## [0.3.0] - 2026-11-23
 
 - Move delivery diagnostics to the shared platform-interface contract and add

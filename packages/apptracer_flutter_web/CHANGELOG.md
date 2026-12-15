@@ -7,6 +7,11 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the version is below `1.0.0`, a breaking change bumps the minor version,
 as pub.dev expects.
 
+## 0.3.1 - 2026-12-15
+
+- Require HTTP 0.3.1 for queue inspection, flushing and cancellation.
+- Report the Web adapter version as 0.3.1.
+
 ## [0.3.0] - 2026-11-23
 
 - Use shared delivery diagnostics and complete `recordError` after IndexedDB/memory

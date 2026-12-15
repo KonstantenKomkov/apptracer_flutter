@@ -27,7 +27,7 @@ import 'package:apptracer_flutter_http/apptracer_flutter_http.dart';
 void main() {
   TracerPlatform.instance = TracerHttpTracer(
     facts: PlatformClientFacts(),
-    sdkVersion: '0.2.1',
+    sdkVersion: '0.3.1',
   );
   Tracer.initialize(
     options: const TracerOptions(appToken: 'appToken из настроек проекта'),
@@ -57,3 +57,10 @@ HTTP-транспорт передаёт только ошибки Dart. Для 
 получило `200 {"success":true}` и появилось в консоли проекта. Что осталось
 неизвестным — перечислено в
 [web-protocol.md](https://github.com/KonstantenKomkov/apptracer_flutter/blob/main/docs/web-protocol.md).
+
+## Поддержка очереди
+
+С фасадом 2.1.0 и транспортом 0.3.1 метод `Tracer.getQueueState()` показывает
+число событий и объём очереди. Вызов `Tracer.flush(timeout: const Duration(seconds: 5))`
+учитывает задержки повторной отправки. Отброшенные события тоже покидают
+очередь. Уточняйте результат в диагностике доставки.

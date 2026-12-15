@@ -182,10 +182,14 @@ Release-specific pause/resume и diagnostic APIs вынесены в
 [хронологию релиза](../../docs/release-history.md#apptracer_flutter-120-runtime-apis).
 Текущие lifecycle-контракты — в [native-collection-consent.md](../../docs/native-collection-consent.md).
 
-## Лицензия
+## Управление отчётами в 2.1.0
 
-MIT. SDK вендора лицензируются отдельно, см.
-[legal.md](https://github.com/KonstantenKomkov/apptracer_flutter/blob/main/docs/legal.md).
+Метод `Tracer.checkConfiguration()` показывает состояние сбора и возможности
+адаптера. Лимиты и маскирование включаются через `TracerOptions.rateLimit` и
+`TracerOptions.privacyFilter`. На Dart VM передайте `Tracer.isolateErrorPort`
+в параметр `onError` при вызове `Isolate.spawn`. На Web метод
+`Tracer.getQueueState()` показывает очередь, а `Tracer.flush()` ждёт её
+опустошения. [Руководство по фильтрации](../../docs/filtering.md).
 
 ### История навигации
 
@@ -210,3 +214,8 @@ final router = GoRouter(
 Записываются только имена экранов без query, фрагментов и arguments.
 Для динамических путей замените идентификаторы шаблоном в `filterName`.
 Возврат `null` скрывает имя. К записи применяется `beforeBreadcrumb`.
+
+## Лицензия
+
+MIT. SDK вендора лицензируются отдельно, см.
+[legal.md](https://github.com/KonstantenKomkov/apptracer_flutter/blob/main/docs/legal.md).

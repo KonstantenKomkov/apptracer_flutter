@@ -27,7 +27,7 @@ import 'package:apptracer_flutter_http/apptracer_flutter_http.dart';
 void main() {
   TracerPlatform.instance = TracerHttpTracer(
     facts: PlatformClientFacts(),
-    sdkVersion: '0.2.1',
+    sdkVersion: '0.3.1',
   );
   Tracer.initialize(
     options: const TracerOptions(appToken: 'appToken from the project settings'),
@@ -59,3 +59,10 @@ The format was accepted by the live server on 2026-08-26: an event built to this
 shape came back `200 {"success":true}` and appeared in the project's console.
 What remains unknown is listed in
 [web-protocol.md](https://github.com/KonstantenKomkov/apptracer_flutter/blob/main/docs/web-protocol.md).
+
+## Queue support
+
+With facade 2.1.0 and transport 0.3.1, `Tracer.getQueueState()` returns pending
+event and byte counts. `Tracer.flush(timeout: const Duration(seconds: 5))`
+respects retry delays. An empty queue can include discarded events.
+Use delivery diagnostics to distinguish the outcomes.

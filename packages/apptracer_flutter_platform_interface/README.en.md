@@ -42,3 +42,9 @@ Extend `TracerPlatform` — never implement it — so that new members can be ad
 without a breaking change, and register the implementation in `registerWith`.
 
 See the [platform matrix](https://github.com/KonstantenKomkov/apptracer_flutter/blob/main/docs/platform-matrix.md).
+
+## Queue support
+
+Version 0.3.2 adds `TracerRateLimit`, `TracerPrivacyFilter` and
+`TracerDeliveryOutcome`. Adapters may implement `TracerQueueControl` to expose
+queue state, flushing and cancellation.

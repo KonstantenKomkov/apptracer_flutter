@@ -7,6 +7,16 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the version is below `1.0.0`, a breaking change bumps the minor version,
 as pub.dev expects.
 
+## 2.1.0 - 2026-12-15
+
+- Add opt-in rate limits, sensitive data masking, Flutter navigation breadcrumbs
+  and an error port for background isolates.
+- Expose configuration checks, delivery outcomes and HTTP queue controls.
+- Preserve the application error handler when formatting fails and enforce
+  the UTF-8 budget for the complete stack log.
+- Verify symbol archive fingerprints before upload with `--build-id`
+  and keep server response bodies out of the CLI output.
+
 ## 2.0.0 - 2026-11-24
 
 - Support the optional source-distributed Flutter Aurora adapter with platform

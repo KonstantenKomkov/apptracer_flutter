@@ -187,6 +187,37 @@ Release-specific pause/resume and diagnostic APIs moved to the
 [release history](../../docs/release-history.md#apptracer_flutter-120-runtime-apis).
 Current lifecycle contracts are in [native-collection-consent.md](../../docs/native-collection-consent.md).
 
+## Reporting controls in 2.1.0
+
+Use `Tracer.checkConfiguration()` to inspect collection and supported features.
+Enable `TracerOptions.rateLimit` and `TracerOptions.privacyFilter` as needed.
+Pass `Tracer.isolateErrorPort` to `Isolate.spawn` as `onError` on VM platforms.
+On Web, `Tracer.getQueueState()` reports pending events and `Tracer.flush()`
+waits for the queue to drain. See the [filtering guide](../../docs/filtering.en.md).
+
+### Navigation history
+
+Use a separate `TracerNavigatorObserver()` for each Navigator. With `go_router`,
+provide it when creating the router and give each route a name.
+
+```dart
+final router = GoRouter(
+  observers: [
+    TracerNavigatorObserver(
+      filterName: (name) => name.startsWith('/orders/') ? '/orders/:id' : name,
+    ),
+  ],
+  routes: [
+    GoRoute(path: '/', name: 'home', builder: (_, __) => const HomePage()),
+    GoRoute(path: '/orders/:id', name: 'order', builder: (_, __) => const OrderPage()),
+  ],
+);
+```
+
+The observer omits arguments, queries and fragments. Use `filterName` to replace
+dynamic IDs with templates or return null to hide a name. The usual
+`beforeBreadcrumb` hook also applies.
+
 ## License
 
 MIT. The vendor SDKs are licensed separately; see

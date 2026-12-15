@@ -44,3 +44,9 @@ English version: [README.en.md](README.en.md).
 `registerWith`.
 
 См. [матрицу платформ](https://github.com/KonstantenKomkov/apptracer_flutter/blob/main/docs/platform-matrix.md).
+
+## Поддержка очереди
+
+В версии 0.3.2 добавлены `TracerRateLimit`, `TracerPrivacyFilter` и
+`TracerDeliveryOutcome`. Адаптеры могут реализовать `TracerQueueControl`
+для чтения состояния очереди, ожидания отправки и отмены.

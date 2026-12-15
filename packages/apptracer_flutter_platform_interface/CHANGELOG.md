@@ -7,6 +7,12 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the version is below `1.0.0`, a breaking change bumps the minor version,
 as pub.dev expects.
 
+## 0.3.2 - 2026-12-15
+
+- Add rate limits, privacy filters, delivery outcomes and optional queue control.
+- Support explicit removal of nullable options in `copyWith`.
+- Handle a failing stack formatter without raising a second error.
+
 ## 0.3.1 - 2026-11-24
 
 - Add the optional Dart-only `auroraAccountScope` option and a platform hook to
