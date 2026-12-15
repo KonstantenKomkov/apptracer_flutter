@@ -209,6 +209,12 @@ class TracerClient {
   }
 
   Future<TracerCollectionResult> _startCollection(TracerOptions requested) {
+    if (requested.privacyFilter.enabled &&
+        requested.initialCustomKeys.isNotEmpty) {
+      requested = requested.copyWith(
+          initialCustomKeys:
+              requested.privacyFilter.fields(requested.initialCustomKeys));
+    }
     final reason = _invalidLimit(requested);
     final invalid = reason == null
         ? null
@@ -630,6 +636,7 @@ class TracerClient {
       }
     }
 
+    outgoing = options.privacyFilter.event(outgoing);
     // После beforeSend, чтобы ключ, выставленный хуком, не затирался, и до
     // отправки. Бэкенды, которые группируют сами по достаточным данным,
     // оставляют флаг false и ключ не получают.
@@ -793,6 +800,7 @@ class TracerClient {
       }
     }
     if (!isEnabled || generation != _generation) return;
+    incoming = options.privacyFilter.breadcrumb(incoming);
     _breadcrumbs.add(incoming);
     if (isEnabled && platform.mirrorsBreadcrumbsToLog) {
       unawaited(
@@ -809,7 +817,8 @@ class TracerClient {
     if (!isEnabled) {
       return;
     }
-    await _guard(() => platform.recordLog(message), operation: 'recordLog');
+    await _guard(() => platform.recordLog(_options.privacyFilter.text(message)),
+        operation: 'recordLog');
   }
 
   /// Sets a custom key on every subsequent event.
@@ -820,6 +829,8 @@ class TracerClient {
     if (!isEnabled || key.isEmpty) {
       return;
     }
+    value = _options.privacyFilter.value(key, value);
+    key = _options.privacyFilter.text(key);
     _customKeys[key] = value;
     if (!isEnabled) {
       return;
@@ -832,6 +843,7 @@ class TracerClient {
 
   /// Removes a previously set custom key.
   Future<void> removeCustomKey(String key) async {
+    key = _options.privacyFilter.text(key);
     _customKeys.remove(key);
     if (!isEnabled) {
       return;

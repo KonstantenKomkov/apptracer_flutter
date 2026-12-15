@@ -4,6 +4,7 @@ import 'tracer_breadcrumb.dart';
 import 'tracer_collection_result.dart';
 import 'tracer_delivery_diagnostic.dart';
 import 'tracer_event.dart';
+import 'tracer_privacy_filter.dart';
 
 /// Controls what happens when a Dart event or breadcrumb filter throws.
 enum TracerFilterErrorPolicy {
@@ -77,6 +78,7 @@ class TracerOptions {
     this.filterErrorPolicy = TracerFilterErrorPolicy.sendOriginal,
     this.deliveryListener,
     this.rateLimit = const TracerRateLimit(),
+    this.privacyFilter = const TracerPrivacyFilter.disabled(),
     this.maxBreadcrumbs = 100,
     this.captureFlutterErrors = true,
     this.capturePlatformDispatcherErrors = true,
@@ -202,6 +204,9 @@ class TracerOptions {
   /// Limits Dart events after filtering and before logging or delivery.
   final TracerRateLimit rateLimit;
 
+  /// Optional masking at the facade boundary, applied after application hooks.
+  final TracerPrivacyFilter privacyFilter;
+
   /// Maximum number of breadcrumbs retained; the oldest are dropped first.
   /// Zero disables the Dart buffer. A negative value rejects collection startup
   /// with `invalid_max_breadcrumbs`, including release builds.
@@ -309,6 +314,7 @@ class TracerOptions {
     TracerDeliveryListener? deliveryListener,
     bool removeDeliveryListener = false,
     TracerRateLimit? rateLimit,
+    TracerPrivacyFilter? privacyFilter,
     int? maxBreadcrumbs,
     bool? captureFlutterErrors,
     bool? capturePlatformDispatcherErrors,
@@ -341,6 +347,7 @@ class TracerOptions {
           ? null
           : deliveryListener ?? this.deliveryListener,
       rateLimit: rateLimit ?? this.rateLimit,
+      privacyFilter: privacyFilter ?? this.privacyFilter,
       maxBreadcrumbs: maxBreadcrumbs ?? this.maxBreadcrumbs,
       captureFlutterErrors: captureFlutterErrors ?? this.captureFlutterErrors,
       capturePlatformDispatcherErrors: capturePlatformDispatcherErrors ??

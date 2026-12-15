@@ -14,6 +14,7 @@ export 'src/models/tracer_event.dart';
 export 'src/models/tracer_diagnostic_result.dart';
 export 'src/models/tracer_delivery_diagnostic.dart';
 export 'src/models/tracer_options.dart';
+export 'src/models/tracer_privacy_filter.dart';
 export 'src/models/tracer_severity.dart';
 export 'src/synthetic_issue_key.dart';
 export 'src/tracer_platform.dart';
