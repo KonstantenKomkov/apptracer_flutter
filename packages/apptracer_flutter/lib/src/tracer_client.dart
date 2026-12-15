@@ -6,6 +6,7 @@ import 'package:apptracer_flutter_platform_interface/apptracer_flutter_platform_
 import 'package:flutter/foundation.dart';
 
 import 'breadcrumb_buffer.dart';
+import 'configuration_report.dart';
 import 'deduplicator.dart';
 import 'error_handler_chain.dart';
 import 'error_normalizer.dart';
@@ -307,6 +308,29 @@ class TracerClient {
         _startingGeneration = null;
       }
     });
+  }
+
+  /// Checks the current backend and validates the supplied or active options.
+  Future<TracerConfigurationReport> checkConfiguration(
+      [TracerOptions? options]) async {
+    final selected = options ?? _options;
+    final backend = platform;
+    final generation = _generation;
+    TracerCollectionState state;
+    try {
+      state = (await backend.getCollectionState()).state;
+    } catch (_) {
+      state = TracerCollectionState.error;
+    }
+    if (_generation != generation) state = TracerCollectionState.error;
+    return TracerConfigurationReport.inspect(
+        backend,
+        state,
+        isEnabled,
+        selected,
+        options == null
+            ? _rejectedBootstrapReason ?? _invalidLimit(selected)
+            : _invalidLimit(selected));
   }
 
   /// Observes transport; never grants permission to emit Dart events.

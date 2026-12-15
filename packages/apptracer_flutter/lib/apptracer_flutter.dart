@@ -33,7 +33,10 @@ import 'dart:isolate';
 import 'package:apptracer_flutter_platform_interface/apptracer_flutter_platform_interface.dart';
 import 'package:flutter/widgets.dart';
 
+import 'src/configuration_report.dart';
 import 'src/tracer_client.dart';
+
+export 'src/configuration_report.dart';
 
 export 'src/navigation_observer.dart';
 export 'package:apptracer_flutter_platform_interface/apptracer_flutter_platform_interface.dart'
@@ -212,6 +215,11 @@ abstract final class Tracer {
   /// New Dart events are rejected immediately, before this future completes.
   static Future<TracerCollectionResult> stopAndClearCollection() =>
       _client.stopAndClearCollection();
+
+  /// Checks configuration and actual collection state without starting the SDK.
+  static Future<TracerConfigurationReport> checkConfiguration(
+          [TracerOptions? options]) =>
+      _client.checkConfiguration(options);
 
   /// Queries the actual transport without enabling Dart events.
   static Future<TracerCollectionResult> getCollectionState() =>
