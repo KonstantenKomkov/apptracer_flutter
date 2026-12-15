@@ -221,7 +221,7 @@ class TracerClient {
         ? null
         : TracerCollectionResult(TracerCollectionState.error, reason: reason);
     if (!requested.isCollectionEnabled) {
-      platform.cancelQueue();
+      _cancelQueue();
       if (_startingGeneration != null) platform.cancelPendingStart();
       final generation = ++_generation;
       _disableDart();
@@ -311,12 +311,25 @@ class TracerClient {
     });
   }
 
+  TracerQueueControl? get _queue {
+    final backend = platform;
+    return backend is TracerQueueControl ? backend as TracerQueueControl : null;
+  }
+
+  void _cancelQueue() {
+    try {
+      _queue?.cancelQueue();
+    } catch (_) {
+      // Continue revocation even when a third-party queue fails to cancel.
+    }
+  }
+
   /// Reads queue counts only while authorized.
   TracerQueueState getQueueState() {
     try {
-      return isEnabled
-          ? platform.getQueueState()
-          : const TracerQueueState(TracerQueueStatus.disabled);
+      if (!isEnabled) return const TracerQueueState(TracerQueueStatus.disabled);
+      return _queue?.getQueueState() ??
+          const TracerQueueState(TracerQueueStatus.unsupported);
     } catch (_) {
       return const TracerQueueState(TracerQueueStatus.failed);
     }
@@ -328,7 +341,11 @@ class TracerClient {
     final generation = _generation;
     if (!isEnabled) return disabled;
     try {
-      final result = await platform.flush(timeout: timeout).timeout(timeout,
+      final queue = _queue;
+      if (queue == null) {
+        return const TracerQueueState(TracerQueueStatus.unsupported);
+      }
+      final result = await queue.flush(timeout: timeout).timeout(timeout,
           onTimeout: () => const TracerQueueState(TracerQueueStatus.timedOut));
       return generation == _generation && isEnabled ? result : disabled;
     } catch (_) {
@@ -530,7 +547,7 @@ class TracerClient {
   ///
   /// Always reaches the platform, including before a successful Dart start.
   Future<void> stop() async {
-    platform.cancelQueue();
+    _cancelQueue();
     if (_startingGeneration != null) platform.cancelPendingStart();
     final generation = ++_generation;
     _disableDart();
@@ -565,7 +582,7 @@ class TracerClient {
 
   /// Revokes Dart collection synchronously, then stops and purges transport.
   Future<TracerCollectionResult> stopAndClearCollection() {
-    platform.cancelQueue();
+    _cancelQueue();
     if (_startingGeneration != null) platform.cancelPendingStart();
     final generation = ++_generation;
     _disableDart();

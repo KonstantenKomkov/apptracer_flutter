@@ -200,3 +200,19 @@ Dart client initialization with a fake adapter. Reporting includes parsing a
 5,000-frame stack, preparing a bounded log and dispatching to that adapter.
 RSS measures the whole Flutter test process after each report. Compare runs
 on equivalent hosts. These figures exclude native SDK startup and network I/O.
+
+## Public API compatibility
+
+Run `python3 tool/check_public_api.py` with Flutter 3.47.4, Python 3.10+
+and curl. CI runs this check on source changes and the weekly schedule.
+It resolves the latest stable version of each publishable catalog package
+from pub.dev. A separate temporary consumer uses the local libraries and
+manifests. The analyzer tool and its lockfile live under `tool/api/`.
+
+The check compares exported Dart declarations and writes
+`build/public-api.json`. A breaking change fails the job even before package
+versions change. Two small packages also exercise the checker on every run.
+Adding an optional named parameter must pass, while adding a required named
+parameter must be detected as incompatible. Inspect the JSON alongside the
+platform tests when planning a release. This comparison does not verify
+runtime behavior, native ABI or support for a particular OS.

@@ -58,6 +58,25 @@ permissions:
   contents: read
 
 jobs:
+  public-api:
+    name: Compare public API with pub.dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.4'
+          channel: stable
+          cache: true
+      - run: python3 tool/check_public_api.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          if-no-files-found: error
+          name: public-api
+          path: build/public-api.json
+
   reporting-performance:
     name: Reporting performance against released facade
     runs-on: ubuntu-latest

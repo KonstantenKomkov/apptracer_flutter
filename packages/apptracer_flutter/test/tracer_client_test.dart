@@ -5,7 +5,7 @@ import 'package:apptracer_flutter/apptracer_flutter.dart';
 import 'package:apptracer_flutter/src/deduplicator.dart';
 import 'package:apptracer_flutter/src/tracer_client.dart';
 import 'package:apptracer_flutter_platform_interface/apptracer_flutter_platform_interface.dart'
-    show MethodChannelTracer;
+    show MethodChannelTracer, TracerQueueControl;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +22,24 @@ TracerClient _client(
     bindings: bindings ?? FakeErrorHandlerBindings(),
     deduplicator: deduplicator,
   );
+}
+
+class _QueuedPlatform extends FakeTracerPlatform implements TracerQueueControl {
+  final drained = Completer<TracerQueueState>();
+  bool cancelled = false;
+
+  @override
+  void cancelQueue() {
+    cancelled = true;
+    throw StateError('failed cancellation');
+  }
+
+  @override
+  TracerQueueState getQueueState() =>
+      const TracerQueueState(TracerQueueStatus.pending, pending: 1);
+
+  @override
+  Future<TracerQueueState> flush({required Duration timeout}) => drained.future;
 }
 
 class _FailingPlatform extends FakeTracerPlatform {
@@ -143,6 +161,23 @@ class _FailingPlatform extends FakeTracerPlatform {
 }
 
 void main() {
+  test('optional queue cannot stall flush or prevent revocation', () async {
+    final platform = _QueuedPlatform();
+    final client = _client(platform);
+    await client.startCollection();
+    expect(client.getQueueState().pending, 1);
+    expect((await client.flush(timeout: Duration.zero)).status,
+        TracerQueueStatus.timedOut);
+    final waiting = client.flush(timeout: const Duration(seconds: 1));
+    final stop = client.stopAndClearCollection();
+    expect(platform.cancelled, isTrue);
+    expect(client.isEnabled, isFalse);
+    platform.drained.complete(const TracerQueueState(TracerQueueStatus.empty));
+    expect((await waiting).status, TracerQueueStatus.disabled);
+    await stop;
+    expect(platform.stopCalls, 1);
+  });
+
   test('flush cannot bypass consent and reports unsupported adapters',
       () async {
     final client = _client(FakeTracerPlatform());

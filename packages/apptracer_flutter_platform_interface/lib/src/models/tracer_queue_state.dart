@@ -33,3 +33,16 @@ class TracerQueueState {
   /// Total serialized payload size.
   final int? bytes;
 }
+
+/// Optional capability for adapters exposing a cancellable delivery queue.
+/// Existing platform implementations need no queue methods.
+abstract interface class TracerQueueControl {
+  /// Cancels pending work immediately before serialized consent cleanup.
+  void cancelQueue();
+
+  /// Observes the current queue without starting delivery.
+  TracerQueueState getQueueState();
+
+  /// Waits for queued work without bypassing server retry delays.
+  Future<TracerQueueState> flush({required Duration timeout});
+}

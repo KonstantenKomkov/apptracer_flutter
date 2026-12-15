@@ -14,7 +14,7 @@ import 'tracer_delivery.dart';
 import 'tracer_log_buffer.dart';
 
 /// Delivers Dart errors to Tracer's own HTTP ingest.
-class TracerHttpTracer extends TracerPlatform {
+class TracerHttpTracer extends TracerPlatform implements TracerQueueControl {
   /// [httpClient], time, randomness and storage are injectable for deterministic tests.
   TracerHttpTracer({
     required this.facts,
