@@ -20,6 +20,8 @@ Usage:
   dart run apptracer_flutter:upload_symbols web [options]
 
 Options:
+  --print-build-id  Print the staged archive fingerprint without uploading.
+  --build-id=…   Require the fingerprint recorded by the build before uploading.
   --token=…      Project's pluginToken. Defaults to TRACER_PLUGIN_TOKEN.
   --version=…    Version name. Defaults to the version in pubspec.yaml.
   --app-name=…   Required on iOS: app name (Xcode PRODUCT_NAME).
@@ -35,6 +37,15 @@ applies symbols only to events received afterwards and has no
 re-symbolication.''';
 
 Future<void> main(List<String> arguments) async {
+  try {
+    await _run(arguments);
+  } on Object {
+    stderr.writeln('Symbol preparation or upload failed.');
+    exitCode = 1;
+  }
+}
+
+Future<void> _run(List<String> arguments) async {
   final List<String> positional =
       arguments.where((String a) => !a.startsWith('--')).toList();
   final Map<String, String> options = <String, String>{};
@@ -53,15 +64,35 @@ Future<void> main(List<String> arguments) async {
     exit(positional.isEmpty ? 64 : 0);
   }
 
+  const allowed = {
+    'token',
+    'version',
+    'app-name',
+    'dir',
+    'endpoint',
+    'print-build-id',
+    'build-id',
+    'build'
+  };
+  if (options.keys.any((key) => !allowed.contains(key))) {
+    stderr.writeln('Unknown option.');
+    exit(64);
+  }
   final String platform = positional.single;
   if (platform != 'ios' && platform != 'web') {
-    stderr.writeln('unknown platform "$platform"; expected ios or web.');
+    stderr.writeln('Expected ios or web.');
     exit(64);
   }
 
   final String token =
       options['token'] ?? Platform.environment['TRACER_PLUGIN_TOKEN'] ?? '';
-  if (token.isEmpty) {
+  final printBuildId = options.containsKey('print-build-id');
+  final buildId = options['build-id'];
+  if (printBuildId && buildId != null) {
+    stderr.writeln('Choose either --print-build-id or --build-id.');
+    exit(64);
+  }
+  if (!printBuildId && token.isEmpty) {
     stderr.writeln(
       'No token. Pass --token=… or set TRACER_PLUGIN_TOKEN. This is the '
       'pluginToken of the ${platform.toUpperCase()} project, not the appToken.',
@@ -88,6 +119,8 @@ Future<void> main(List<String> arguments) async {
     }
     result = await uploadDsym(
       token: token,
+      printBuildId: printBuildId,
+      buildId: buildId,
       dsymDir: Directory(
         options['dir'] ?? 'build/ios/archive/Runner.xcarchive/dSYMs',
       ),
@@ -98,23 +131,31 @@ Future<void> main(List<String> arguments) async {
   } else {
     result = await uploadSourceMaps(
       token: token,
+      printBuildId: printBuildId,
+      buildId: buildId,
       buildDir: Directory(options['dir'] ?? 'build/web'),
       versionName: versionName,
       endpoint: options['endpoint'] ?? kSourceMapEndpoint,
     );
   }
 
+  if (printBuildId && result.ok) {
+    stdout.writeln(result.message);
+    return;
+  }
   final String size =
       '${(result.byteCount / 1024 / 1024).toStringAsFixed(1)} MB';
   if (result.ok) {
     stdout.writeln(
-      '$platform: ${result.fileCount} file(s), $size, version $versionName — '
+      '$platform: ${result.fileCount} file(s), $size — '
       '${result.message}',
     );
     return;
   }
 
-  stderr.writeln('$platform: ${result.message}');
+  stderr.writeln(token.isEmpty
+      ? result.message
+      : result.message.replaceAll(token, '[redacted]'));
   exit(1);
 }
 

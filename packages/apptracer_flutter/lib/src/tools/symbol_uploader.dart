@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
+
 import 'zip_writer.dart';
 
 /// Where Tracer accepts symbols and source maps.
@@ -46,6 +48,8 @@ Future<UploadResult> uploadDsym({
   required String version,
   String endpoint = kSymbolEndpoint,
   HttpClient? httpClient,
+  String? buildId,
+  bool printBuildId = false,
 }) async {
   if (!dsymDir.existsSync()) {
     return UploadResult(
@@ -75,7 +79,9 @@ Future<UploadResult> uploadDsym({
 
   final Uint8List archive = zip.build();
   return _post(
-    uri: Uri.parse('$endpoint?symbolToken=$token'),
+    buildId: buildId,
+    printBuildId: printBuildId,
+    uri: Uri.parse(endpoint).replace(queryParameters: {'symbolToken': token}),
     fields: <String, String>{
       'versionName': appName,
       'versionCode': version,
@@ -98,6 +104,8 @@ Future<UploadResult> uploadSourceMaps({
   required String versionName,
   String endpoint = kSourceMapEndpoint,
   HttpClient? httpClient,
+  String? buildId,
+  bool printBuildId = false,
 }) async {
   if (!buildDir.existsSync()) {
     return UploadResult(
@@ -106,12 +114,15 @@ Future<UploadResult> uploadSourceMaps({
     );
   }
 
+  var anyMaps = false;
   final ZipWriter zip = ZipWriter()
-    ..addDirectory(
-      buildDir,
-      keep: (String path) => path.endsWith('.js') || path.endsWith('.map'),
-    );
-  final bool anyMaps = zip.length > 0;
+    ..addDirectory(buildDir, keep: (String path) {
+      if (path.endsWith('.map')) {
+        anyMaps = true;
+        return true;
+      }
+      return path.endsWith('.js');
+    });
   if (!anyMaps) {
     return UploadResult(
       ok: false,
@@ -122,6 +133,8 @@ Future<UploadResult> uploadSourceMaps({
 
   final Uint8List archive = zip.build();
   return _post(
+    buildId: buildId,
+    printBuildId: printBuildId,
     uri: Uri.parse(endpoint),
     fields: <String, String>{
       'sourcemapToken': token,
@@ -135,6 +148,8 @@ Future<UploadResult> uploadSourceMaps({
 }
 
 Future<UploadResult> _post({
+  required String? buildId,
+  required bool printBuildId,
   required Uri uri,
   required Map<String, String> fields,
   required Uint8List archive,
@@ -142,6 +157,20 @@ Future<UploadResult> _post({
   required int fileCount,
   HttpClient? httpClient,
 }) async {
+  if (printBuildId || buildId != null) {
+    // Bind the exact staged bytes and release metadata. Credentials are excluded.
+    final metadata =
+        jsonEncode([filename, fields['versionName'], fields['versionCode']]);
+    final digest = sha256.convert([
+      ...utf8.encode(metadata),
+      ...sha256.convert(archive).bytes
+    ]).toString();
+    if (printBuildId) return UploadResult(ok: true, message: digest);
+    if (buildId != digest) {
+      return const UploadResult(
+          ok: false, message: 'build identifier mismatch');
+    }
+  }
   const String boundary = 'apptracerflutterboundary8f2c1d';
   final BytesBuilder body = BytesBuilder();
   fields.forEach((String name, String value) {
@@ -164,6 +193,7 @@ Future<UploadResult> _post({
   final HttpClient client = httpClient ?? HttpClient();
   try {
     final HttpClientRequest request = await client.postUrl(uri);
+    request.followRedirects = false;
     request.headers.set(
       HttpHeaders.contentTypeHeader,
       'multipart/form-data; boundary=$boundary',
@@ -176,14 +206,18 @@ Future<UploadResult> _post({
 
     // The ingest answers 200 with `{"success":true}` and nothing else; a body
     // that does not say so is a refusal however encouraging the status code.
-    final bool ok = response.statusCode < 400 &&
-        text.contains('"success"') &&
-        text.replaceAll(' ', '').contains('"success":true');
+    var ok = false;
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      try {
+        final body = jsonDecode(text);
+        ok = body is Map && body['success'] == true;
+      } on FormatException {
+        // Never echo a response. It may contain credentials.
+      }
+    }
     return UploadResult(
       ok: ok,
-      message: ok
-          ? 'accepted'
-          : 'rejected: HTTP ${response.statusCode} ${text.trim()}',
+      message: ok ? 'accepted' : 'rejected: HTTP ${response.statusCode}',
       fileCount: fileCount,
       byteCount: payload.length,
     );

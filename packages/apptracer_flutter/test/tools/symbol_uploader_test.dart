@@ -44,6 +44,33 @@ void main() {
       return file..writeAsStringSync(contents);
     }
 
+    test('build fingerprint binds version and archive before HTTP', () async {
+      final map = write('main.dart.js.map', '{}');
+      Future<UploadResult> run(
+              {bool printId = false, String? id, String version = '1'}) =>
+          uploadSourceMaps(
+              token: 'SECRET',
+              buildDir: root,
+              versionName: version,
+              endpoint: url('/maps'),
+              printBuildId: printId,
+              buildId: id);
+      final id = (await run(printId: true)).message;
+      expect(id, matches(RegExp(r'^[a-f0-9]{64}$')));
+      expect((await run(id: id, version: '2')).ok, isFalse);
+      map.writeAsStringSync('changed');
+      expect((await run(id: id)).ok, isFalse);
+      expect(received, isEmpty);
+      map.writeAsStringSync('{}');
+      responseBody = '{"error":"SECRET"}';
+      final refusal = await run(id: id);
+      expect(refusal.ok, isFalse);
+      expect(refusal.message, isNot(contains('SECRET')));
+      expect(received, hasLength(1));
+      responseBody = '{"success":true}';
+      expect((await run(id: id)).ok, isTrue);
+    });
+
     test('iOS upload uses vendor app-name and marketing-version fields',
         () async {
       write('Runner.app.dSYM/Contents/Resources/DWARF/Runner', 'symbols');

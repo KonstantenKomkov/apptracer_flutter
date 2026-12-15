@@ -760,3 +760,29 @@ before delivering crashes from the corresponding binary; retain matching UUIDs.
 Uploader/ZIP tests: 16 passed. Analyzer, Swift storage checks, Xcode phase argument
 check and shell uploader loopback check also passed. No direct `meta` dependency
 was introduced.
+
+## Проверяемая загрузка iOS и Web
+
+При создании сборки сохраните отпечаток архива как отдельный артефакт CI.
+Для Web сначала соберите приложение с `--source-maps`. Пример для каталога
+приложения с версией в pubspec.yaml.
+
+```sh
+dart run apptracer_flutter:upload_symbols web --print-build-id > web.build-id
+```
+
+Во время выпуска получите файл из доверенной сборки и задайте секрет
+`TRACER_PLUGIN_TOKEN` через окружение CI. Одна команда готовит ZIP, сверяет
+отпечаток и только при совпадении отправляет ровно эти байты.
+
+```sh
+dart run apptracer_flutter:upload_symbols web --build-id="$(cat web.build-id)"
+dart run apptracer_flutter:upload_symbols ios --app-name=Runner --build-id="$(cat ios.build-id)"
+```
+
+Для iOS получите `ios.build-id` той же командой с `--print-build-id` вместо
+`--build-id`. SHA-256 учитывает содержимое ZIP, платформу, версию и имя
+приложения для iOS. Используйте одинаковую версию инструмента и SDK.
+Отпечаток подтверждает совпадение с сохранённым комплектом артефактов.
+Проверяйте соответствие UUID dSYM исполняемому файлу при создании архива.
+Без обоих флагов сохраняется прежний режим загрузки без сверки.
