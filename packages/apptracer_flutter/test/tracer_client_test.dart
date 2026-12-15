@@ -447,6 +447,28 @@ void main() {
       );
     });
 
+    test('UTF-8 budget includes the title, header and truncation marker',
+        () async {
+      final message = 'Ошибка🔥' * 100;
+      final raw = 'функция🚀\n' * 300;
+      for (final limit in [0, 1, 2, 3, 10, 52, 98, 102, 153, 500, 2050]) {
+        final platform = FakeTracerPlatform();
+        final client = _client(platform);
+        await client.start(TracerOptions(maxRawStackTraceLogBytes: limit));
+        await client.recordError(message, raw);
+        final log = platform.logs.single;
+        expect(log, isNotEmpty);
+        if (limit == 0) {
+          expect(log, contains(message));
+          expect(log, endsWith(raw));
+        } else {
+          expect(utf8.encode(log).length, lessThanOrEqualTo(limit));
+          expect(log, contains(limit >= 13 ? 'truncated' : '.'));
+        }
+        expect(platform.events.single.stackTrace.raw, raw);
+      }
+    });
+
     test('bounds the verbatim trace so it cannot flush the log buffer',
         () async {
       // Android's log buffer is a circular 64 KiB buffer. An unbounded trace

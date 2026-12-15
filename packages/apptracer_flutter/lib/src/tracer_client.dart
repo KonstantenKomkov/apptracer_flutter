@@ -657,11 +657,7 @@ class TracerClient {
     if (maxBytes <= 0) {
       return '$prefix$raw';
     }
-    final budget = maxBytes - utf8.encode(prefix).length;
-    if (budget <= 0) {
-      return prefix;
-    }
-    return '$prefix${truncateToBytes(raw, budget)}';
+    return truncateToBytes('$prefix$raw', maxBytes);
   }
 
   /// Rewrites Dart frame numbers so Tracer's console cannot mistake them for
@@ -707,31 +703,24 @@ class TracerClient {
     }
 
     final lines = const LineSplitter().convert(text);
-    // Reserve room for the marker so the result still fits the budget.
-    const markerTemplate =
-        '... [apptracer_flutter] truncated, 999999 more line(s); '
-        'raise TracerOptions.maxRawStackTraceLogBytes';
-    final reserve = utf8.encode(markerTemplate).length + 1;
-
-    final kept = <String>[];
-    var used = 0;
-    for (final line in lines) {
-      final cost = utf8.encode(line).length + 1;
-      if (used + cost > maxBytes - reserve) {
-        break;
-      }
-      kept.add(line);
-      used += cost;
-    }
-
-    final dropped = lines.length - kept.length;
-    if (kept.isEmpty) {
-      return '... [apptracer_flutter] stack trace omitted, '
-          '$dropped line(s) did not fit\n';
-    }
-    return '${kept.join('\n')}\n'
-        '... [apptracer_flutter] truncated, $dropped more line(s); '
+    String marker(int count) =>
+        '... [apptracer_flutter] truncated, $count more line(s); '
         'raise TracerOptions.maxRawStackTraceLogBytes\n';
+    final reserve = utf8.encode(marker(lines.length)).length;
+    if (reserve > maxBytes) {
+      const short = '... truncated';
+      return short.substring(0, maxBytes.clamp(1, short.length));
+    }
+    final kept = StringBuffer();
+    var used = reserve;
+    var dropped = lines.length;
+    for (final line in lines) {
+      used += utf8.encode(line).length + 1;
+      if (used > maxBytes) break;
+      kept.writeln(line);
+      dropped--;
+    }
+    return '$kept${marker(dropped)}';
   }
 
   /// Buffers [breadcrumb] and mirrors it into the platform log buffer.
