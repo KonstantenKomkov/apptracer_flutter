@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:apptracer_flutter_platform_interface/apptracer_flutter_platform_interface.dart';
 import 'package:flutter/foundation.dart';
@@ -87,7 +88,31 @@ class TracerClient {
     _customKeys.clear();
   }
 
+  ReceivePort? _isolateErrors;
+
+  /// Provides a single listener per active session on VM platforms.
+  SendPort? get isolateErrorPort {
+    if (kIsWeb || !isEnabled) return null;
+    final current = _isolateErrors;
+    if (current != null) return current.sendPort;
+    final port = _isolateErrors = ReceivePort();
+    port.listen((dynamic message) {
+      if (!identical(port, _isolateErrors) || !isEnabled) return;
+      if (message case [final String error, final String? stack]) {
+        recordUnhandledError(error, StackTrace.fromString(stack ?? ''));
+      }
+    });
+    return port.sendPort;
+  }
+
+  /// Rejects queued messages and retires all copies of the old send port.
+  void stopIsolateCapture() {
+    _isolateErrors?.close();
+    _isolateErrors = null;
+  }
+
   void _suspendDart() {
+    stopIsolateCapture();
     _started = false;
     _chain?.restore();
     _chain = null;

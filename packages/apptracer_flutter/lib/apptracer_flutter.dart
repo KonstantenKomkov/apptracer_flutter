@@ -28,6 +28,7 @@
 library;
 
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:apptracer_flutter_platform_interface/apptracer_flutter_platform_interface.dart';
 import 'package:flutter/widgets.dart';
@@ -152,6 +153,14 @@ abstract final class Tracer {
     );
     return completer.future;
   }
+
+  /// Pass as `onError: Tracer.isolateErrorPort` to `Isolate.spawn`.
+  /// Dart forwards the message and stack as text. Register just once per worker.
+  /// Returns null on Web or while disabled. Get a fresh port after pause or stop.
+  static SendPort? get isolateErrorPort => _client.isolateErrorPort;
+
+  /// Disconnects all workers using the current port without stopping collection.
+  static void stopIsolateCapture() => _client.stopIsolateCapture();
 
   /// Stops collection, uninstalls the error handlers and restores whichever
   /// handlers were in place beforehand.
