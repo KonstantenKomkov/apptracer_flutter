@@ -187,3 +187,16 @@ Documentation drifts; artefacts do not. Where `docs/platform-matrix.md` states a
 minimum SDK version, a resource name or an API signature, it also states how it
 was checked — from the published AAR, the plugin bytecode, or the
 `.swiftinterface` inside the xcframework. Keep that habit when you update it.
+
+## Reporting performance
+
+Run `python3 tool/benchmark_reporting.py --baseline v2.0.0` from a checkout
+with the release tag. The CI job runs the same harness on both revisions
+using one Flutter installation. The `reporting-performance` artifact contains
+the raw measurements and median changes from `build/performance/`.
+
+Each process warms up three times and records 15 samples. Startup measures
+Dart client initialization with a fake adapter. Reporting includes parsing a
+5,000-frame stack, preparing a bounded log and dispatching to that adapter.
+RSS measures the whole Flutter test process after each report. Compare runs
+on equivalent hosts. These figures exclude native SDK startup and network I/O.
