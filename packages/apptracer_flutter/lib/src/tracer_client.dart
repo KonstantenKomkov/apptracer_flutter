@@ -854,13 +854,13 @@ class TracerClient {
     final generation = _generation;
     try {
       await action();
-    } catch (error) {
+    } catch (_) {
       _diagnose(
         generation,
         operation: operation,
         reason: 'platform_exception',
       );
-      _log('platform call failed: $error');
+      _log('platform call failed: $operation');
     }
   }
 

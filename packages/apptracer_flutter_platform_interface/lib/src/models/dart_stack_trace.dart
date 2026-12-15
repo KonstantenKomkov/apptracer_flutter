@@ -137,7 +137,12 @@ class DartStackTrace {
     if (stackTrace == null) {
       return empty;
     }
-    final raw = stackTrace.toString();
+    final String raw;
+    try {
+      raw = stackTrace.toString();
+    } catch (_) {
+      return empty;
+    }
     if (raw.trim().isEmpty) {
       return empty;
     }

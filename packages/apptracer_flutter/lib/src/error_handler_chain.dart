@@ -98,7 +98,11 @@ class ErrorHandlerChain {
       final previous = _bindings.flutterOnError;
       _previousFlutterOnError = previous;
       void handler(FlutterErrorDetails details) {
-        onFlutterError(details);
+        try {
+          onFlutterError(details);
+        } catch (_) {
+          // Reporting must never block the application handler.
+        }
         previous?.call(details);
       }
 
@@ -111,7 +115,11 @@ class ErrorHandlerChain {
       final previous = _bindings.platformOnError;
       _previousPlatformOnError = previous;
       bool handler(Object error, StackTrace stackTrace) {
-        onPlatformError(error, stackTrace);
+        try {
+          onPlatformError(error, stackTrace);
+        } catch (_) {
+          // Reporting must never block the application handler.
+        }
         // `false` means "not handled", which keeps Flutter's own reporting —
         // normally printing the error — intact. Returning `true` here would
         // make errors vanish from the console the moment the integration is

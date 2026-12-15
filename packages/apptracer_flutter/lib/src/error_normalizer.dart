@@ -23,7 +23,11 @@ class ErrorNormalizer {
     if (error is FlutterError) {
       return 'FlutterError';
     }
-    return error.runtimeType.toString();
+    try {
+      return error.runtimeType.toString();
+    } catch (_) {
+      return 'UnknownError';
+    }
   }
 
   /// The message Tracer shows next to the type name.
@@ -34,7 +38,12 @@ class ErrorNormalizer {
     if (error == null) {
       return 'A null value was thrown';
     }
-    final text = error.toString();
+    final String text;
+    try {
+      text = error.toString();
+    } catch (_) {
+      return '[message unavailable]';
+    }
     final type = typeOf(error);
     if (text == type) {
       return '';
@@ -86,7 +95,12 @@ class ErrorNormalizer {
     Map<String, String> customKeys = const <String, String>{},
     List<TracerBreadcrumb> breadcrumbs = const <TracerBreadcrumb>[],
   }) {
-    final context = details.context;
+    String? context;
+    try {
+      context = details.context?.toDescription();
+    } catch (_) {
+      // Flutter diagnostics can invoke application code.
+    }
     return TracerEvent(
       exceptionType: typeOf(details.exception),
       message: messageOf(details.exception),
@@ -94,7 +108,7 @@ class ErrorNormalizer {
       severity: severity,
       fatal: fatal,
       library: details.library,
-      context: context?.toDescription(),
+      context: context,
       customKeys: customKeys,
       breadcrumbs: breadcrumbs,
       error: details.exception,
