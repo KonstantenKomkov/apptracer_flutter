@@ -143,6 +143,21 @@ class _FailingPlatform extends FakeTracerPlatform {
 }
 
 void main() {
+  test('flush cannot bypass consent and reports unsupported adapters',
+      () async {
+    final client = _client(FakeTracerPlatform());
+    const timeout = Duration(seconds: 1);
+    expect((await client.flush(timeout: timeout)).status,
+        TracerQueueStatus.disabled);
+    await client.startCollection();
+    expect(client.getQueueState().status, TracerQueueStatus.unsupported);
+    expect((await client.flush(timeout: timeout)).status,
+        TracerQueueStatus.unsupported);
+    final stop = client.stopAndClearCollection();
+    expect(client.getQueueState().status, TracerQueueStatus.disabled);
+    await stop;
+  });
+
   group('TracerClient.start', () {
     test('does not start the platform when collection is disabled', () async {
       final platform = FakeTracerPlatform();

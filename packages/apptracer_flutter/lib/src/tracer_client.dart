@@ -221,6 +221,7 @@ class TracerClient {
         ? null
         : TracerCollectionResult(TracerCollectionState.error, reason: reason);
     if (!requested.isCollectionEnabled) {
+      platform.cancelQueue();
       if (_startingGeneration != null) platform.cancelPendingStart();
       final generation = ++_generation;
       _disableDart();
@@ -308,6 +309,31 @@ class TracerClient {
         _startingGeneration = null;
       }
     });
+  }
+
+  /// Reads queue counts only while authorized.
+  TracerQueueState getQueueState() {
+    try {
+      return isEnabled
+          ? platform.getQueueState()
+          : const TracerQueueState(TracerQueueStatus.disabled);
+    } catch (_) {
+      return const TracerQueueState(TracerQueueStatus.failed);
+    }
+  }
+
+  /// Enforces the caller deadline even for a third-party adapter.
+  Future<TracerQueueState> flush({required Duration timeout}) async {
+    const disabled = TracerQueueState(TracerQueueStatus.disabled);
+    final generation = _generation;
+    if (!isEnabled) return disabled;
+    try {
+      final result = await platform.flush(timeout: timeout).timeout(timeout,
+          onTimeout: () => const TracerQueueState(TracerQueueStatus.timedOut));
+      return generation == _generation && isEnabled ? result : disabled;
+    } catch (_) {
+      return const TracerQueueState(TracerQueueStatus.failed);
+    }
   }
 
   /// Checks the current backend and validates the supplied or active options.
@@ -504,6 +530,7 @@ class TracerClient {
   ///
   /// Always reaches the platform, including before a successful Dart start.
   Future<void> stop() async {
+    platform.cancelQueue();
     if (_startingGeneration != null) platform.cancelPendingStart();
     final generation = ++_generation;
     _disableDart();
@@ -538,6 +565,7 @@ class TracerClient {
 
   /// Revokes Dart collection synchronously, then stops and purges transport.
   Future<TracerCollectionResult> stopAndClearCollection() {
+    platform.cancelQueue();
     if (_startingGeneration != null) platform.cancelPendingStart();
     final generation = ++_generation;
     _disableDart();

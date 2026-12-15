@@ -6,6 +6,7 @@ import 'models/tracer_delivery_diagnostic.dart';
 import 'models/tracer_diagnostic_result.dart';
 import 'models/tracer_collection_result.dart';
 import 'models/tracer_options.dart';
+import 'models/tracer_queue_state.dart';
 
 /// The interface every platform implementation of the Tracer integration
 /// implements.
@@ -165,6 +166,17 @@ abstract class TracerPlatform extends PlatformInterface {
           : backendName == 'unsupported'
               ? TracerCollectionState.unsupported
               : TracerCollectionState.disabled);
+
+  /// Stops pending queue work synchronously before serialized consent cleanup.
+  void cancelQueue() {}
+
+  /// Reads the queue without starting delivery.
+  TracerQueueState getQueueState() =>
+      const TracerQueueState(TracerQueueStatus.unsupported);
+
+  /// Waits for queued work without bypassing server retry delays.
+  Future<TracerQueueState> flush({required Duration timeout}) async =>
+      const TracerQueueState(TracerQueueStatus.unsupported);
 
   /// Delivers [event] to Tracer.
   Future<void> recordError(TracerEvent event);

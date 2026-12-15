@@ -165,6 +165,45 @@ class TracerHttpTracer extends TracerPlatform {
     unawaited(_pump());
   }
 
+  Completer<void>? _drained;
+
+  void _notifyDrained() {
+    if (_queue.isNotEmpty) return;
+    _drained?.complete();
+    _drained = null;
+  }
+
+  @override
+  void cancelQueue() => _endSession();
+
+  @override
+  TracerQueueState getQueueState() {
+    if (!_enabled) return const TracerQueueState(TracerQueueStatus.disabled);
+    return TracerQueueState(
+        _queue.isEmpty ? TracerQueueStatus.empty : TracerQueueStatus.pending,
+        pending: _queue.length,
+        bytes: _queueBytes());
+  }
+
+  @override
+  Future<TracerQueueState> flush({required Duration timeout}) async {
+    if (!_enabled || _queue.isEmpty) return getQueueState();
+    final generation = _generation;
+    final signal = _drained ??= Completer<void>();
+    unawaited(_pump());
+    final drained = await signal.future
+        .then((_) => true)
+        .timeout(timeout, onTimeout: () => false);
+    if (generation != _generation || !_enabled) {
+      return const TracerQueueState(TracerQueueStatus.disabled);
+    }
+    if (!drained) {
+      return TracerQueueState(TracerQueueStatus.timedOut,
+          pending: _queue.length, bytes: _queueBytes());
+    }
+    return getQueueState();
+  }
+
   void _endSession() {
     ++_generation;
     _enabled = false;
@@ -179,6 +218,7 @@ class TracerHttpTracer extends TracerPlatform {
     _customKeys.clear();
     _userId = null;
     _queue.clear();
+    _notifyDrained();
   }
 
   Future<bool> _clearStore(int generation) async {
@@ -328,7 +368,10 @@ class TracerHttpTracer extends TracerPlatform {
         });
       }
     } finally {
-      if (_pumpingGeneration == generation) _pumpingGeneration = null;
+      if (_pumpingGeneration == generation) {
+        _pumpingGeneration = null;
+        _notifyDrained();
+      }
     }
   }
 

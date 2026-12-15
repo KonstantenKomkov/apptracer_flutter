@@ -166,6 +166,39 @@ TracerHttpTracer _tracer(
 }
 
 void main() {
+  test('flush observes timeout, retry delay and queue drain', () async {
+    final client = _Client([_Client.networkError(), _Client.status(200)]);
+    final clock = _Clock();
+    final tracer = _tracer(client, TracerMemoryQueueStore(), clock, []);
+    await tracer.startCollection(_options);
+    await clock.record(tracer, 'offline');
+    expect(tracer.getQueueState().pending, 1);
+    expect(tracer.getQueueState().bytes, greaterThan(0));
+    expect((await tracer.flush(timeout: Duration.zero)).status,
+        TracerQueueStatus.timedOut);
+    expect(client.calls, 1);
+    final result = tracer.flush(timeout: const Duration(seconds: 2));
+    await clock.fireNext();
+    expect((await result).status, TracerQueueStatus.empty);
+    expect(tracer.getQueueState().pending, 0);
+  });
+
+  test('withdrawal cancels flush and a scheduled retry', () async {
+    final client = _Client([_Client.networkError()]);
+    final clock = _Clock();
+    final tracer = _tracer(client, TracerMemoryQueueStore(), clock, []);
+    await tracer.startCollection(_options);
+    await clock.record(tracer, 'offline');
+    final result = tracer.flush(timeout: const Duration(seconds: 2));
+    tracer.cancelQueue();
+    await tracer.stopAndClearCollection();
+    await clock.fireNext(null);
+    expect((await result).status, TracerQueueStatus.disabled);
+    expect((await tracer.flush(timeout: Duration.zero)).status,
+        TracerQueueStatus.disabled);
+    expect(client.calls, 1);
+  });
+
   test('offline event persists and the same bytes are delivered after retry',
       () async {
     final client = _Client([_Client.networkError(), _Client.status(200)]);

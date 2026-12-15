@@ -57,6 +57,8 @@ export 'package:apptracer_flutter_platform_interface/apptracer_flutter_platform_
         TracerFilterErrorPolicy,
         TracerOptions,
         TracerRateLimit,
+        TracerQueueState,
+        TracerQueueStatus,
         TracerPrivacyFilter,
         TracerNativeInitialization,
         TracerCollectionState,
@@ -216,6 +218,15 @@ abstract final class Tracer {
   /// New Dart events are rejected immediately, before this future completes.
   static Future<TracerCollectionResult> stopAndClearCollection() =>
       _client.stopAndClearCollection();
+
+  /// Reads pending events and bytes for the current HTTP session.
+  static TracerQueueState getQueueState() => _client.getQueueState();
+
+  /// Waits for HTTP queue drain, respecting retry delays. An empty queue may
+  /// include discarded events. Use delivery diagnostics for individual results.
+  static Future<TracerQueueState> flush(
+          {Duration timeout = const Duration(seconds: 5)}) =>
+      _client.flush(timeout: timeout);
 
   /// Checks configuration and actual collection state without starting the SDK.
   static Future<TracerConfigurationReport> checkConfiguration(
