@@ -22,7 +22,7 @@ def consumer_scope(candidate):
     return 'Published production packages from pub.dev without overrides'
 
 
-def consumer_dependencies(candidate, *, facade='1.5.0', desktop='2.0.0'):
+def consumer_dependencies(candidate, *, facade='2.0.0', desktop='2.0.0'):
     if candidate:
         return f'  {FACADE}:\n    path: ../{FACADE}\n  {DESKTOP}:\n    path: ../{DESKTOP}\n'
     return f'  {FACADE}: {facade}\n  {DESKTOP}: {desktop}\n'
@@ -93,7 +93,7 @@ def check_candidates(repo, root, output, run, report):
         report['adapter_publish_dry_run' if name == DESKTOP else 'facade_publish_dry_run'] = True
 
 
-def check_consumer_graph(graph, root, app, candidate, report):
+def check_consumer_graph(graph, root, app, candidate, report, *, facade='2.0.0', desktop='2.0.0'):
     siblings = {p['name']: {'source': p['source'], 'version': p['version']}
                 for p in graph['packages'] if p['name'].startswith('apptracer_')}
     if not set(CANDIDATES).issubset(siblings):
@@ -106,6 +106,12 @@ def check_consumer_graph(graph, root, app, candidate, report):
         expected = 'path' if candidate and name in CANDIDATES else 'hosted'
         if source != expected:
             raise ValueError(f'{name} resolved from {source}, expected {expected}')
+    if not candidate:
+        lock = (app / 'pubspec.lock').read_text(encoding='utf-8')
+        for name, expected in ((FACADE, facade), (DESKTOP, desktop)):
+            match = re.search(rf'^  {name}:\n(?:    .*\n)*?    version: "?([^"\s]+)"?$', lock, re.MULTILINE)
+            if not match or match[1] != expected or siblings[name]['version'] != expected:
+                raise ValueError(f'Expected {name} {expected} in both package graph and lockfile')
     desktop_version = siblings[DESKTOP]['version']
     if candidate and desktop_version != '2.0.0':
         raise ValueError(f'Expected desktop candidate 2.0.0, resolved {desktop_version}')

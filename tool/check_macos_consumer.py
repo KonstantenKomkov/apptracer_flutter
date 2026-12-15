@@ -178,7 +178,7 @@ dependencies:
                 '</dict>', '<key>com.apple.security.network.client</key><true/>\n</dict>'))
             run(['flutter', 'pub', 'get'], app)
             graph = json.loads(run(['dart', 'pub', 'deps', '--json'], app))
-            check_consumer_graph(graph, root, app, args.candidate_facade, report)
+            check_consumer_graph(graph, root, app, args.candidate_facade, report, facade=facade_version, desktop=args.hosted_desktop)
             shutil.copy2(app / 'pubspec.lock', output / 'consumer.pubspec.lock')
             run(['flutter', 'analyze', '--no-pub', '--fatal-infos'], app)
             run(['flutter', 'build', 'macos', '--no-pub', '--release'], app)

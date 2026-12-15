@@ -34,7 +34,7 @@ def main():
     for version in [args.facade_version, args.hosted_desktop]:
         if version and not re.fullmatch(r'\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?', version):
             parser.error('Expected an exact package version')
-    args.facade_version = args.facade_version or ('1.4.0' if args.hosted_desktop == '1.0.1' else '1.5.0')
+    args.facade_version = args.facade_version or ('1.4.0' if args.hosted_desktop == '1.0.1' else '2.0.0')
     stable_flutter_error = args.candidate_facade or tuple(map(int, args.facade_version.split('-')[0].split('.'))) >= (0, 2, 2)
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -105,7 +105,7 @@ def main():
                 cmake.write_text(content, encoding='utf-8')
                 run(['flutter', 'pub', 'get'], app)
                 graph = json.loads(run(['dart', 'pub', 'deps', '--json'], app))
-                check_consumer_graph(graph, root, app, args.candidate_facade, report)
+                check_consumer_graph(graph, root, app, args.candidate_facade, report, facade=args.facade_version, desktop=args.hosted_desktop or '2.0.0')
                 shutil.copy2(app / 'pubspec.lock', output / 'consumer.pubspec.lock')
                 run(['flutter', 'analyze', '--no-pub', '--fatal-infos'], app)
                 run(['flutter', 'build', 'windows', '--no-pub', '--release', '--obfuscate',

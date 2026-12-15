@@ -190,7 +190,7 @@ xvfb-run -a python3 tool/check_linux_consumer.py --candidate-facade \
 Each run builds a newly generated release app,
 relocates it into a path with spaces/Cyrillic, checks automatic registration,
 filtered data, deduplication, exact-build source frames and stop/clear using a
-loopback receiver. The default app uses published facade 1.5.0 and desktop
+loopback receiver. The default app uses published facade 2.0.0 and desktop
 2.0.0 with hosted dependencies. `--candidate-facade` tests and publish-dry-runs
 the exported adapter and facade with their staged sibling dependencies. The exported `consumer-bundle.tar.gz` can
 also be checked on a clean VM with `--bundle <extracted-bundle>`.
@@ -280,7 +280,7 @@ python -X utf8 tool/check_windows_consumer.py --candidate-facade --output build/
 
 An optional `--native-source <directory>` reuses a complete, audited sentry-native
 checkout matching the selected adapter (0.17.6 for 2.0.0, 0.16.6
-for published 1.0.1). The default resolves published facade 1.5.0 and adapter
+for published 1.0.1). The default resolves published facade 2.0.0 and adapter
 2.0.0 from pub.dev without overrides. The candidate uses isolated exports of the
 adapter, facade and their siblings.
 Both include the obfuscated FlutterError name fix.
@@ -289,7 +289,7 @@ restricts PATH to Windows/System32 and verifies filtering/deduplication/source
 frames/clear. This does not replace clean-machine testing.
 [Local results and publication boundary](windows-local-acceptance.md).
 
-Run the hosted consumer with facade 2.0.0 and desktop 2.0.0 by selecting both versions explicitly.
+To reproduce the default with explicit versions, use the following command. Both hosted checks verify the dependency graph against the exported `consumer.pubspec.lock`.
 
 ```powershell
 python -X utf8 tool/check_windows_consumer.py --hosted-desktop 2.0.0 --facade-version 2.0.0 --output build/windows-consumer-published --dump-syms D:\Tools\Symbols\dump-syms\dump_syms.exe

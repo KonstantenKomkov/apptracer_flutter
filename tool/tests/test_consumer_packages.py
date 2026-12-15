@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from consumer_packages import (CANDIDATES, DESKTOP, FACADE, PUB_DEV, check_archive,
-                               check_consumer_graph, export_candidate, is_sdk_pin_warning)
+                               check_consumer_graph, consumer_dependencies, export_candidate, is_sdk_pin_warning)
 
 
 class ConsumerPackageTests(unittest.TestCase):
@@ -19,18 +19,24 @@ class ConsumerPackageTests(unittest.TestCase):
         self.app = self.root / 'consumer'
         self.app.mkdir()
 
-    def check_graph(self, candidate, source, registry=PUB_DEV, transitive='hosted', sdk=None):
-        versions = {DESKTOP: '2.0.0' if candidate else '1.0.1'}
+    def check_graph(self, candidate, source, registry=PUB_DEV, transitive='hosted', sdk=None, lock_version=None):
+        versions = {DESKTOP: '2.0.0', FACADE: '2.0.0'}
         graph = {'packages': [{'name': name, 'source': source, 'version': versions.get(name, '1.0.0')}
                               for name in CANDIDATES]}
         graph['packages'].append({'name': 'sentry_flutter', 'source': transitive,
-                                  'version': sdk or ('10.6.0' if candidate else '9.30.1')})
+                                  'version': sdk or '10.6.0'})
         (self.app / 'pubspec.lock').write_text('packages:\n' + ''.join(
-            f'  {p["name"]}:\n    description:\n      url: "{registry}"\n    source: hosted\n'
+            f'  {p["name"]}:\n    description:\n      url: "{registry}"\n    source: hosted\n    version: "{lock_version or p["version"]}"\n'
             for p in graph['packages'] if p['source'] == 'hosted'))
         report = {}
         check_consumer_graph(graph, self.root, self.app, candidate, report)
         return report['candidate_dependency_overrides']
+
+    def test_default_pins_and_lockfile_must_match(self):
+        self.assertEqual(consumer_dependencies(False),
+                         '  apptracer_flutter: 2.0.0\n  apptracer_flutter_desktop: 2.0.0\n')
+        with self.assertRaisesRegex(ValueError, 'lockfile'):
+            self.check_graph(False, 'hosted', lock_version='1.5.0')
 
     def test_hosted_consumer_rejects_overrides_even_with_a_hosted_graph(self):
         self.assertEqual(self.check_graph(False, 'hosted'), [])
@@ -45,7 +51,7 @@ class ConsumerPackageTests(unittest.TestCase):
             self.check_graph(False, 'hosted', transitive='git')
 
     def test_consumer_rejects_sdk_from_the_other_release(self):
-        for candidate, source, sdk in [(False, 'hosted', '10.6.0'), (True, 'path', '9.30.1')]:
+        for candidate, source, sdk in [(False, 'hosted', '9.30.1'), (True, 'path', '9.30.1')]:
             with self.subTest(candidate=candidate), self.assertRaisesRegex(ValueError, 'Expected sentry_flutter'):
                 self.check_graph(candidate, source, sdk=sdk)
 
