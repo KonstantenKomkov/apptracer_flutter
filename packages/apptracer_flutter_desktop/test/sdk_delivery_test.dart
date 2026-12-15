@@ -110,7 +110,9 @@ void main() {
         isFalse,
       );
 
-      expect(diagnostics, isEmpty);
+      expect(diagnostics.single.outcome, TracerDeliveryOutcome.filtered);
+      expect(diagnostics.single.reason, 'before_send');
+      diagnostics.clear();
       probe.onCall = (call) async {
         if (call.method == 'captureEnvelope') {
           throw PlatformException(code: 'private-sdk-error');
