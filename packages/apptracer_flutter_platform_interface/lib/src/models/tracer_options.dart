@@ -295,7 +295,10 @@ class TracerOptions {
   final Map<String, String> initialCustomKeys;
 
   /// Returns a copy with the given fields replaced.
-  /// Set [removeDeliveryListener] to detach the current listener.
+  /// Omitting a nullable field or passing null preserves its current value.
+  /// Set its corresponding remove flag (for example [removeAppToken] or
+  /// [removeDeliveryListener]) to clear it. Removal takes precedence over
+  /// a replacement supplied in the same call.
   TracerOptions copyWith({
     String? appToken,
     String? iosAppToken,
@@ -312,6 +315,17 @@ class TracerOptions {
     BeforeBreadcrumbCallback? beforeBreadcrumb,
     TracerFilterErrorPolicy? filterErrorPolicy,
     TracerDeliveryListener? deliveryListener,
+    bool removeAppToken = false,
+    bool removeIosAppToken = false,
+    bool removeAuroraAccountScope = false,
+    bool removeWebAppToken = false,
+    bool removeDsn = false,
+    bool removeEnvironment = false,
+    bool removeRelease = false,
+    bool removeDist = false,
+    bool removeApiUrl = false,
+    bool removeBeforeSend = false,
+    bool removeBeforeBreadcrumb = false,
     bool removeDeliveryListener = false,
     TracerRateLimit? rateLimit,
     TracerPrivacyFilter? privacyFilter,
@@ -328,20 +342,24 @@ class TracerOptions {
     Map<String, String>? initialCustomKeys,
   }) {
     return TracerOptions(
-      appToken: appToken ?? this.appToken,
-      iosAppToken: iosAppToken ?? this.iosAppToken,
-      auroraAccountScope: auroraAccountScope ?? this.auroraAccountScope,
-      webAppToken: webAppToken ?? this.webAppToken,
-      dsn: dsn ?? this.dsn,
-      environment: environment ?? this.environment,
-      release: release ?? this.release,
-      dist: dist ?? this.dist,
+      appToken: removeAppToken ? null : appToken ?? this.appToken,
+      iosAppToken: removeIosAppToken ? null : iosAppToken ?? this.iosAppToken,
+      auroraAccountScope: removeAuroraAccountScope
+          ? null
+          : auroraAccountScope ?? this.auroraAccountScope,
+      webAppToken: removeWebAppToken ? null : webAppToken ?? this.webAppToken,
+      dsn: removeDsn ? null : dsn ?? this.dsn,
+      environment: removeEnvironment ? null : environment ?? this.environment,
+      release: removeRelease ? null : release ?? this.release,
+      dist: removeDist ? null : dist ?? this.dist,
       isCollectionEnabled: isCollectionEnabled ?? this.isCollectionEnabled,
       nativeInitialization: nativeInitialization ?? this.nativeInitialization,
       preservePreviousReports:
           preservePreviousReports ?? this.preservePreviousReports,
-      beforeSend: beforeSend ?? this.beforeSend,
-      beforeBreadcrumb: beforeBreadcrumb ?? this.beforeBreadcrumb,
+      beforeSend: removeBeforeSend ? null : beforeSend ?? this.beforeSend,
+      beforeBreadcrumb: removeBeforeBreadcrumb
+          ? null
+          : beforeBreadcrumb ?? this.beforeBreadcrumb,
       filterErrorPolicy: filterErrorPolicy ?? this.filterErrorPolicy,
       deliveryListener: removeDeliveryListener
           ? null
@@ -361,7 +379,7 @@ class TracerOptions {
           maxRawStackTraceLogBytes ?? this.maxRawStackTraceLogBytes,
       maxStackFrames: maxStackFrames ?? this.maxStackFrames,
       debug: debug ?? this.debug,
-      apiUrl: apiUrl ?? this.apiUrl,
+      apiUrl: removeApiUrl ? null : apiUrl ?? this.apiUrl,
       initialCustomKeys: initialCustomKeys ?? this.initialCustomKeys,
     );
   }
