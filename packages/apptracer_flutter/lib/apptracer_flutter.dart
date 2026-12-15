@@ -50,6 +50,7 @@ export 'package:apptracer_flutter_platform_interface/apptracer_flutter_platform_
         TracerDeliveryState,
         TracerFilterErrorPolicy,
         TracerOptions,
+        TracerRateLimit,
         TracerNativeInitialization,
         TracerCollectionState,
         TracerCollectionResult,
@@ -66,6 +67,9 @@ abstract final class Tracer {
 
   /// Whether collection is currently running.
   static bool get isEnabled => _client.isEnabled;
+
+  /// Events suppressed by rate limits in the current collection session.
+  static int get rateLimitedEvents => _client.rateLimitedEvents;
 
   /// The breadcrumbs buffered so far, oldest first.
   static List<TracerBreadcrumb> get breadcrumbs => _client.breadcrumbs;

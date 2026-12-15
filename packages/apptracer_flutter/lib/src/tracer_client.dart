@@ -8,8 +8,15 @@ import 'breadcrumb_buffer.dart';
 import 'deduplicator.dart';
 import 'error_handler_chain.dart';
 import 'error_normalizer.dart';
+import 'event_rate_limiter.dart';
 
 String? _invalidLimit(TracerOptions options) {
+  final limit = options.rateLimit;
+  if (limit.period <= Duration.zero ||
+      limit.maxEvents < 0 ||
+      limit.maxPerGroup < 0) {
+    return 'invalid_rate_limit';
+  }
   if (options.maxBreadcrumbs < 0) return 'invalid_max_breadcrumbs';
   if (options.maxRawStackTraceLogBytes < 0) {
     return 'invalid_max_raw_stack_trace_log_bytes';
@@ -47,6 +54,10 @@ class TracerClient {
   final TracerPlatform? _platformOverride;
   final ErrorHandlerBindings _bindings;
   final EventDeduplicator _deduplicator;
+  final _limiter = EventRateLimiter();
+
+  /// Number suppressed in this session.
+  int get rateLimitedEvents => _limiter.skipped;
 
   TracerOptions _options = const TracerOptions();
   BreadcrumbBuffer _breadcrumbs = BreadcrumbBuffer(maxLength: 100);
@@ -71,6 +82,7 @@ class TracerClient {
     _paused = false;
     _suspendDart();
     _deduplicator.clear();
+    _limiter.clear();
     _breadcrumbs.clear();
     _customKeys.clear();
   }
@@ -608,6 +620,7 @@ class TracerClient {
     }
 
     if (!isEnabled || generation != _generation) return;
+    if (!_limiter.admit(outgoing, options.rateLimit)) return;
     if (options.attachRawStackTraceAsLog &&
         outgoing.stackTrace.raw.isNotEmpty) {
       await _guard(

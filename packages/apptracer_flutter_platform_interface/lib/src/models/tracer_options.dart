@@ -27,6 +27,32 @@ typedef BeforeBreadcrumbCallback = TracerBreadcrumb? Function(
   TracerBreadcrumb breadcrumb,
 );
 
+/// Fixed windows start with the first eligible event. Zero disables a cap.
+/// A fatal flag or fatal severity bypasses both caps unless [includeFatal].
+/// Per-group tracking admits up to 4096 distinct groups per window.
+@immutable
+class TracerRateLimit {
+  /// Configure the two independent caps.
+  const TracerRateLimit({
+    this.period = const Duration(minutes: 1),
+    this.maxEvents = 0,
+    this.maxPerGroup = 0,
+    this.includeFatal = false,
+  });
+
+  /// Positive length of a reporting window.
+  final Duration period;
+
+  /// Total allowed per window, zero for unlimited.
+  final int maxEvents;
+
+  /// Allowed per issue key or synthetic group, zero for unlimited.
+  final int maxPerGroup;
+
+  /// Apply both limits to critical errors as well.
+  final bool includeFatal;
+}
+
 /// Configuration for the Tracer integration.
 ///
 /// Every field that could carry personal data is off by default. See
@@ -50,6 +76,7 @@ class TracerOptions {
     this.beforeBreadcrumb,
     this.filterErrorPolicy = TracerFilterErrorPolicy.sendOriginal,
     this.deliveryListener,
+    this.rateLimit = const TracerRateLimit(),
     this.maxBreadcrumbs = 100,
     this.captureFlutterErrors = true,
     this.capturePlatformDispatcherErrors = true,
@@ -172,6 +199,9 @@ class TracerOptions {
   /// for subsequent diagnostics. `sent` means only an HTTP response below 400.
   final TracerDeliveryListener? deliveryListener;
 
+  /// Limits Dart events after filtering and before logging or delivery.
+  final TracerRateLimit rateLimit;
+
   /// Maximum number of breadcrumbs retained; the oldest are dropped first.
   /// Zero disables the Dart buffer. A negative value rejects collection startup
   /// with `invalid_max_breadcrumbs`, including release builds.
@@ -278,6 +308,7 @@ class TracerOptions {
     TracerFilterErrorPolicy? filterErrorPolicy,
     TracerDeliveryListener? deliveryListener,
     bool removeDeliveryListener = false,
+    TracerRateLimit? rateLimit,
     int? maxBreadcrumbs,
     bool? captureFlutterErrors,
     bool? capturePlatformDispatcherErrors,
@@ -309,6 +340,7 @@ class TracerOptions {
       deliveryListener: removeDeliveryListener
           ? null
           : deliveryListener ?? this.deliveryListener,
+      rateLimit: rateLimit ?? this.rateLimit,
       maxBreadcrumbs: maxBreadcrumbs ?? this.maxBreadcrumbs,
       captureFlutterErrors: captureFlutterErrors ?? this.captureFlutterErrors,
       capturePlatformDispatcherErrors: capturePlatformDispatcherErrors ??
