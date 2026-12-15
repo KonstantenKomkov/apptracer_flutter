@@ -3,6 +3,81 @@
 > **Историческое свидетельство:** результаты относятся только к указанным сборкам,
 > датам и среде macOS. Актуальная установка — в [desktop-migration.md](desktop-migration.md).
 
+<a id="task-11"></a>
+
+## Расширенная приёмка macOS arm64, 15 декабря 2026
+
+Для [№11](tasks/development_completed_v1.md#task-11) сопоставлены события в Tracer
+из двух предыдущих серий и новые проверки release-сборок на локальном приёмнике.
+В декабре события в Tracer не отправлялись.
+
+| Дата | Где проверяли | Что подтвердили |
+| --- | --- | --- |
+| 23 октября | [Проект Test после очистки](#live-after-clear), Cocoa 8.58.4 | Восемь новых событий в четырёх группах. Проверены типы, уровни, версия, стек, пользователь, ключи и логи. SIGABRT доставлен после перезапуска. |
+| 23 ноября | [Карточки Tracer и три ID](tasks/task-33-sentry-10-migration.md), Cocoa 9.35.0 | Ручная ошибка, FlutterError и необработанная async-ошибка с меткой сборки кандидата desktop 2.0.0. |
+| 15 декабря | Локальный HTTP-приёмник, Cocoa 9.35.0 | Пример, повторная отправка, очистка и фильтры двух внешних приложений. Результаты ниже. |
+
+### Сборка и результаты
+
+Исходники пакетов из `694944f`, macOS 27.2.1 arm64, Xcode 27.0 (27A266a),
+Flutter 3.47.4, Dart 3.13.3, Swift Package Manager, фасад и desktop 2.0.0,
+интерфейс 0.3.1, Sentry Flutter 10.6.0. SHA-256 исполняемого файла примера
+`c22e8575adf216c7b1caf6f8e48c9e678106417e76193529b0eb3bb283c8ba4e`.
+
+- В режимах disabled и deferred запросов не было. В smoke пришло три ERROR
+  с пользователем, ключом запуска и breadcrumb. После SIGABRT без отладчика
+  и нового запуска пришёл один FATAL. ID этого события на локальном приёмнике
+  `492a4747f0ab49ceb7d9ada0c7ca32fd`.
+- Lifecycle `27d9a7c7-0234-47d8-a783-4b89b3e3ceb5` прошёл 55 шагов с восемью
+  HTTP-попытками. После разрыва соединения и разрешённого перезапуска повторился
+  ID `ebbd9b50267649c49079d03821c0c997`. Проверены отмена запроса, запрет
+  повторной отправки после отзыва, очистка и смена пользователя. HTTP 503
+  [может привести к потере отчёта](desktop-migration.md#sentry-upgrades).
+- Обе внешние сборки прошли анализ и запуск. Первая получила семь пакетов с
+  pub.dev без overrides, вторая использовала изолированные копии из репозитория.
+  В каждой сборке приложение вызвало `recordError` четыре раза. Приёмник получил
+  два события с разными ID.
+  Повтор того же объекта ошибки со стеком и событие, отклонённое `beforeSend`,
+  отсеялись. В отредактированном событии отсутствовали исходное сообщение,
+  ключи, breadcrumbs и стек. Контрольное событие сохранило пользователя,
+  заменённое значение ключа и две последние разрешённые записи в исходном
+  порядке, включая кириллицу. Отклонённая `beforeBreadcrumb` запись не заняла
+  место в буфере. Из двух искусственных кадров в структурированном стеке
+  остался ближайший к ошибке, исходный текст сохранил оба.
+- Локальные ID внешних приложений в порядке «отредактированное, контрольное»
+  для pub.dev — `b784cfc75bba4f69ba6788fd6bd2977a`, `3647ee59b3494fcbaab5211e84f88860`,
+  для копий — `f0675b907be3496daba0e58624cf2702`, `78401ad8c95a482993475267d3693765`.
+
+**Границы проверки.** Автоматический учёт сессий отключён в
+[Dart](../packages/apptracer_flutter_desktop/lib/src/sdk_configuration.dart) и
+[Cocoa](../packages/apptracer_flutter_desktop/macos/apptracer_flutter_desktop/Sources/apptracer_flutter_desktop/ApptracerDesktopPlugin.swift).
+В smoke и у внешних приложений получены только элементы `event`.
+Без числа активных сессий долю сессий без падений (crash-free) определить нельзя.
+Необработанная Dart-ошибка сама по себе не означает завершения процесса.
+Серверная [символизация Cocoa](macos-symbols-acceptance.md) остаётся ограничением.
+На Intel и более ранних версиях macOS эти сценарии не запускались.
+
+### Повторная проверка
+
+Запускать последовательно из корня репозитория. Приложение намеренно завершает
+тестовые процессы через SIGABRT. Отчёты сохраняются в каталоге `out` из команд.
+
+```sh
+set -e
+example=packages/apptracer_flutter_desktop/example
+out=build/macos-task-11
+app="$example/build/macos/Build/Products/Release/apptracer_desktop_example.app"
+(cd "$example" && flutter pub get && flutter build macos --no-pub --release)
+for scenario in disabled deferred smoke native-crash; do
+  python3 tool/check_macos_desktop.py --app "$app" --scenario "$scenario" --output "$out/$scenario.json"
+done
+python3 tool/check_macos_lifecycle.py --app "$app" --output "$out/lifecycle.json"
+python3 tool/check_macos_consumer.py --output "$out/hosted"
+python3 tool/check_macos_consumer.py --candidate-facade --output "$out/candidate"
+```
+
+## Архив проверки 23 октября 2026
+
 Дата: **2026-10-23**. Локальная часть [№8](tasks/development_v1.md#task-8).
 Проверено на macOS 27.0.1 arm64, Flutter 3.47.4 / Dart 3.13.3, Xcode 27,
 CocoaPods 1.17.0; sentry_flutter/sentry **9.30.1**, Cocoa **8.58.4**.
@@ -151,6 +226,8 @@ macOS символизация остаётся [неподдерживаемо�
 наших Cocoa-отчётов она не дала. Дополнительные live-поля/группировка остаются №11;
 Windows/Аврора — внешние проверки №3/6–8.
 
+<a id="live-after-clear"></a>
+
 ## Повторная live-проверка после изменения lifecycle
 
 23 октября 2026, **19:46:35–19:48:00 МСК**, commit `a373234`.
@@ -250,7 +327,8 @@ Dart-стеком (`_flutterError:55`, `_runScenario:87`), `fatal=false`,
 дублей или потери события среди восьми проб не обнаружено. Снимок от 19:47:59
 ещё не отражал окончательные счётчики native/async. Native символизация остаётся
 известным ограничением. Это не подтверждение crash-free метрик, всех комбинаций
-фильтров/лимитов или runtime Intel/старых macOS; общая №11 остаётся открытой.
+фильтров/лимитов или runtime Intel/старых macOS. На эту дату №11 оставалась
+открытой. [Результаты декабря](#task-11).
 
 Локальные свидетельства: `build/macos-acceptance/console-event-pairs.json`
 (12 карточек с group/event IDs), `console-{type}-{latest,previous,old}-ax.txt`,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build an external macOS consumer of an isolated desktop package export.
+"""Check filtering, deduplication and limits in a macOS release consumer.
 
 The default consumer resolves published packages from pub.dev. --candidate-facade
 checks isolated worktree exports, including publish dry-runs. Never publishes.
@@ -22,35 +22,83 @@ from check_macos_desktop import envelope_events, read_http_body
 from sentry_candidate import cocoa_evidence
 
 
-MAIN = """import 'dart:io';
+MAIN = r"""import 'dart:io';
 import 'package:apptracer_flutter/apptracer_flutter.dart';
 import 'package:flutter/material.dart';
 
 Future<void> main() async {
+  var runners = 0;
   await Tracer.initialize(
     options: TracerOptions(
       dsn: Platform.environment['TRACER_CONSUMER_DSN'],
       release: 'consumer-1',
-      initialCustomKeys: const {'consumer': 'external'},
+      maxBreadcrumbs: 2,
+      maxStackFrames: 1,
+      initialCustomKeys: const {'private-key': 'private-value'},
+      beforeBreadcrumb: (crumb) => crumb.message == 'private-crumb' ? null : crumb,
+      beforeSend: (event) {
+        if (event.message == 'drop-probe') return null;
+        if (!event.message.contains('private-message')) return event;
+        return event.copyWith(message: 'redacted', customKeys: {},
+            removeBreadcrumbs: true, stackTrace: DartStackTrace.parse(''));
+      },
     ),
     appRunner: () {
       runApp(const MaterialApp(home: Text('External consumer')));
-      report();
+      runners++;
     },
   );
-}
-
-Future<void> report() async {
-  if (!Tracer.isEnabled ||
+  if (runners != 1 || !Tracer.isEnabled ||
       TracerPlatform.instance.backendName != 'sentry-sdk') {
     throw StateError('Desktop plugin did not register automatically');
   }
   await Tracer.setUserId('external-consumer-user');
-  Tracer.addBreadcrumb(TracerBreadcrumb(message: 'external consumer started'));
-  await Tracer.recordError(
-    StateError('external consumer probe'), StackTrace.current);
+  for (final message in ['expired-crumb', 'external consumer started',
+                         'проверка', 'private-crumb']) {
+    Tracer.addBreadcrumb(TracerBreadcrumb(message: message));
+  }
+  final error = StateError('private-message');
+  final stack = StackTrace.current;
+  await Tracer.recordError(error, stack);
+  await Tracer.recordError(error, stack);
+  await Tracer.recordError('drop-probe', StackTrace.current);
+  await Tracer.removeCustomKey('private-key');
+  await Tracer.setCustomKey(key: 'consumer', value: 'old-value');
+  await Tracer.setCustomKey(key: 'consumer', value: 'external');
+  final frames = StackTrace.fromString(
+      '#0      inner (package:tracer_external_consumer/main.dart:42:7)\n'
+      '#1      outer (package:tracer_external_consumer/main.dart:50:3)');
+  await Tracer.recordError(StateError('external consumer probe'), frames);
+  stdout.writeln('CONSUMER_OK');
 }
 """
+
+
+def check_events(events):
+    assert len(events) == 2, f'Expected two events after filtering and deduplication, got {len(events)}'
+    assert len({event['event_id'] for event in events}) == 2, 'Repeated event ID'
+    wire = json.dumps(events)
+    for token in ('private-key', 'private-value', 'private-message', 'private-crumb',
+                  'expired-crumb', 'drop-probe', 'old-value'):
+        assert token not in wire, f'Unexpected data in envelope: {token}'
+    for event in events:
+        assert event['user']['id'] == 'external-consumer-user'
+    # Delivery order may differ from capture order.
+    redacted, visible = events
+    if visible['exception']['values'][0]['value'] == 'redacted':
+        redacted, visible = visible, redacted
+    error = redacted['exception']['values'][0]
+    assert error['value'] == 'redacted' and not error.get('stacktrace')
+    assert not redacted['contexts']['apptracer']['dart_stack_trace']
+    assert not redacted.get('tags') and not redacted.get('breadcrumbs')
+    probe = visible['exception']['values'][0]
+    assert 'external consumer probe' in probe['value']
+    assert visible['tags']['consumer'] == 'external'
+    assert [crumb['message'] for crumb in visible['breadcrumbs']] == [
+        'external consumer started', 'проверка']
+    frames = probe['stacktrace']['frames']
+    assert len(frames) == 1 and frames[0]['lineno'] == 42
+    assert 'outer' in visible['contexts']['apptracer']['dart_stack_trace']
 
 
 def main():
@@ -61,7 +109,7 @@ def main():
     source.add_argument('--hosted-desktop', choices=('1.0.1', '2.0.0'), default='2.0.0')
     args = parser.parse_args()
     uses_spm = args.candidate_facade or args.hosted_desktop == '2.0.0'
-    facade_version = '1.5.0' if uses_spm else '1.4.0'
+    facade_version = '2.0.0' if uses_spm else '1.4.0'
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     repo = Path(__file__).resolve().parent.parent
@@ -176,9 +224,10 @@ dependencies:
                         stdout=log, stderr=subprocess.STDOUT)
                     try:
                         deadline = time.monotonic() + 30
-                        while not events and child.poll() is None and time.monotonic() < deadline:
+                        while len(events) < 2 and child.poll() is None and time.monotonic() < deadline:
                             time.sleep(0.1)
                         time.sleep(2)
+                        assert child.poll() is None, 'Consumer exited unexpectedly'
                     finally:
                         if child.poll() is None:
                             child.terminate()
@@ -193,12 +242,8 @@ dependencies:
                 thread.join(timeout=2)
             report['events'] = events
             assert not failures, failures
-            assert len(events) == 1, f'Expected one event, got {len(events)}'
-            event = events[0]
-            assert 'external consumer probe' in str(event.get('exception'))
-            assert event.get('tags', {}).get('consumer') == 'external'
-            assert event.get('user', {}).get('id') == 'external-consumer-user'
-            assert 'external consumer started' in str(event.get('breadcrumbs'))
+            assert 'CONSUMER_OK' in (output / 'consumer-runtime.log').read_text()
+            check_events(events)
             report['success'] = True
     except Exception as error:
         report['error'] = str(error)

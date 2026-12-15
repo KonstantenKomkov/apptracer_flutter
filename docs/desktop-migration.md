@@ -2,7 +2,7 @@
 
 The optional `apptracer_flutter_desktop` package is published at 2.0.0.
 The accepted macOS scope is recorded in
-[macos-lifecycle-acceptance.md](macos-lifecycle-acceptance.md); Ubuntu 22.04.5
+[the macOS acceptance report](macos-lifecycle-acceptance.md#task-11). Ubuntu 22.04.5
 x86_64 VM evidence is in [linux-preparation.md](linux-preparation.md).
 Windows 11 x64 evidence is in [windows-local-acceptance.md](windows-local-acceptance.md).
 Flutter Aurora uses a [separate source adapter](aurora-release.md).
@@ -308,17 +308,19 @@ python3 tool/check_macos_consumer.py --output build/macos-consumer/hosted
 python3 tool/check_macos_consumer.py --candidate-facade --output build/macos-consumer/candidate
 ```
 
-The first consumer resolves the production packages from pub.dev without
+The first consumer resolves facade and desktop 2.0.0 from pub.dev without
 overrides. The second uses isolated exports of the desktop adapter, facade
 and their siblings. It analyzes and tests the adapter and facade, then checks
 both publish dry-run inventories for `pubspec_overrides.yaml` and `.env.tracer`. Each consumer
 records its scope, resolved dependency sources and lockfile, builds release,
-and verifies registration by receiving one error with user ID, key and breadcrumb
-at a local receiver. No real DSN or plugin token is read.
+and sends four reports through the public API. The loopback receiver expects
+two distinct events after filtering and deduplication. It checks redaction,
+user ID, key replacement, breadcrumb order and the structured frame limit.
+No real DSN or plugin token is read.
 
 The exact SDK pin produces one known Pub warning in `dart pub publish --dry-run`.
 The check accepts only that warning; other warnings/errors fail. The pin is
 intentional because SDK integrations and observer APIs are version-specific.
-Both output directories contain logs, the consumer lockfile and the received event.
+Both output directories contain logs, the consumer lockfile and the received events.
 The candidate directory also contains a manifest of relative source paths and
 SHA-256 hashes for each exported package.

@@ -10,7 +10,7 @@ Each acceptance record identifies the SDK, hardware or emulator and build used.
 | Android | Tracer Android 1.6.2 via Pigeon | yes | JVM and native | Android 11+ | native SDK | [Device checks and SDK 1.6.2 limits](release-history.md#android-sdk-162-migration) |
 | iOS | OKTracer 1.5.2 via Pigeon | yes | yes | native hang count | native sessions | [Physical-device acceptance](native-collection-consent.md) |
 | Web | Tracer HTTP ingest in Dart | yes | n/a | n/a | no | [Browser delivery, retry and limits](web-protocol.md) |
-| macOS arm64 | Sentry Flutter 10.6.0 / Cocoa 9.35.0 | handled, Flutter and async errors verified live on 2.0.0 | SIGABRT verified with Cocoa 8.58.4. Use matching dSYM for local source lines | disabled | not claimed | [2.0.0 live smoke and hosted consumer](tasks/task-33-sentry-10-migration.md), [native symbols](macos-symbols-acceptance.md) |
+| macOS arm64 | Sentry Flutter 10.6.0 / Cocoa 9.35.0 | handled, Flutter and async errors verified live on desktop 2.0.0 candidate | SIGABRT live on Cocoa 8.58.4 and locally on 9.35.0 | disabled | sessions disabled | [Live events, lifecycle and filters](macos-lifecycle-acceptance.md#task-11), [native symbols](macos-symbols-acceptance.md) |
 | Windows 11 x64 | Sentry Flutter 10.6.0 / sentry-native 0.17.6 | Dart errors, optional exact-build maps | native backend, optional PDB-derived maps | disabled | not claimed | [2.0.0 platform CI](tasks/task-33-sentry-10-migration.md), [earlier live events and clean Windows VM](windows-local-acceptance.md) |
 | Ubuntu 22.04.5 x86_64 (X11) | Sentry Flutter 10.6.0 / sentry-native 0.17.6 | Dart errors, optional exact-build maps | native backend, optional DWARF-derived maps | disabled | not claimed | [2.0.0 platform CI](tasks/task-33-sentry-10-migration.md), [earlier live events and clean Ubuntu VM](linux-preparation.md) |
 | Aurora OS 5.2.1.200 aarch64 (emulator) | Flutter Aurora source adapter, Tracer Native 0.1.15 and optional Sentry Dart 9.30.1 | handled, Flutter and async errors with source lines via project DSN | SIGABRT delivered and SIGTRAP symbolized in a signed RPM | unverified | not claimed | [Live events and limits](aurora-live-acceptance.md), [runner and plugin symbols](aurora-symbols.md) |
@@ -393,9 +393,12 @@ Consequences worth knowing:
 
 Desktop 2.0.0 uses the target project's DSN. Its macOS live checks and platform CI are
 recorded in [the SDK migration](tasks/task-33-sentry-10-migration.md).
-The detailed desktop results below were obtained on the earlier Sentry Flutter 9.30.1 SDK family.
-macOS arm64 has local lifecycle and live delivery evidence, with incomplete
-expanded console acceptance and a server-native-symbolication limitation.
+On 2026-12-15 macOS arm64 passed the release lifecycle suite and both external
+consumer checks on Sentry Flutter 10.6.0 and Cocoa 9.35.0. The [acceptance
+record](macos-lifecycle-acceptance.md#task-11) separates loopback checks from
+earlier Tracer console evidence. Server-side native symbolication remains
+unsupported in this integration. The historical desktop results below use
+the earlier Sentry Flutter 9.30.1 SDK family.
 On 2026-11-22 Tracer displayed unknown frames in all three obfuscated macOS
 Dart AOT events. The raw stack from each event's Context decoded to the original
 function, file and line with the matching Mach-O symbols and `atos`.
