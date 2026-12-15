@@ -1,5 +1,29 @@
 # Publishing
 
+## Flutter 2.1.0 release
+
+Published on 2026-12-15 from [v2.1.0](https://github.com/KonstantenKomkov/apptracer_flutter/tree/v2.1.0),
+commit `0dd4680`. Each package passed a dry run without overrides and with
+zero warnings. The downloaded archives matched the SHA-256 values supplied
+by pub.dev. Every packaged file matched the release commit.
+
+| Published package | Files verified | Archive SHA-256 |
+|---|---:|---|
+| [apptracer_flutter_platform_interface 0.3.2](https://pub.dev/packages/apptracer_flutter_platform_interface/versions/0.3.2) | 34 | `5a8966dd65c1fa7de8e21ab2537bd0182c7e3e6e25a0614b4ec7e2d62742aa88` |
+| [apptracer_flutter_http 0.3.1](https://pub.dev/packages/apptracer_flutter_http/versions/0.3.1) | 17 | `efa85c49b03628bd8f81e2b9388e53983346098328769753a9556bd16eaeb864` |
+| [apptracer_flutter_web 0.3.1](https://pub.dev/packages/apptracer_flutter_web/versions/0.3.1) | 11 | `ee6d49ebd2af76825a77eef595b6e02cdc24af23213f480e4af9a339792f8b32` |
+| [apptracer_flutter 2.1.0](https://pub.dev/packages/apptracer_flutter/versions/2.1.0) | 133 | `0f4e76b671a04b84705f07a1ee7779b68edf323c9607abcb0eb2ad7b2fb7b2d3` |
+
+The facade requires Web 0.3.1, which selects HTTP 0.3.1 or later in the
+0.3 series. Platform interface 0.3.2 keeps queue control optional. Android
+0.5.0, iOS 0.3.0 and desktop 2.0.0 retain their published versions.
+The hosted example passed analysis and all four tests. A separate consumer
+resolved all seven packages without overrides and passed analysis on macOS.
+The four new archive digests also matched its lockfile. This check covered
+dependency resolution and source compatibility only.
+
+See [reporting controls](filtering.en.md) and [symbol upload](symbolication.md).
+
 ## Aurora and facade 2.0.0
 
 Published on 2026-11-24 from [tag v2.0.0](https://github.com/KonstantenKomkov/apptracer_flutter/tree/v2.0.0), commit `675f2a5`.

@@ -57,6 +57,22 @@ stack frames. To clear Flutter metadata in `beforeSend`, return
 `event.copyWith(removeLibrary: true, removeContext: true)`. Each flag can be
 used independently.
 
+## Reporting controls in 2.1.0
+
+Enable `TracerOptions.rateLimit` for per-window and per-group caps.
+`Tracer.rateLimitedEvents` counts suppressed reports in the current session.
+Fatal events bypass the limits unless `includeFatal` is enabled. The optional
+`TracerPrivacyFilter` runs after application hooks and also masks direct logs
+and custom keys.
+
+Use `await Tracer.checkConfiguration()` to inspect `unavailableOutcomes`.
+The diagnostic `outcome` distinguishes filtered, rejected, lost and sent
+events. Intermediate operations have no confirmed outcome. With Web and HTTP
+0.3.1, `Tracer.getQueueState()` returns pending counts and bytes.
+`await Tracer.flush(timeout: const Duration(seconds: 5))` waits for the queue
+to drain while respecting retry delays. A timeout leaves retries active.
+An empty queue alone cannot confirm successful delivery.
+
 ## Delivery and lifecycle diagnostics
 
 `TracerOptions.deliveryListener` reports typed HTTP queue transitions and platform
@@ -94,7 +110,8 @@ outcome, including unsupported cleanup and restart requirements.
 
 ## Large stack traces
 
-The verbatim trace is capped at 8 KiB by default and parsed frames at 128. The
+The default 8 KiB limit includes the header, event title and truncation marker.
+The default frame limit is 128. The
 beginning is retained because it carries the `build_id` and frames nearest the
 throw. A zero limit keeps all raw bytes or parsed frames. Setting
 `maxBreadcrumbs` to zero disables Dart breadcrumb storage. The facade still
