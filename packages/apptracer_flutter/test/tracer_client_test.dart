@@ -1048,7 +1048,10 @@ void main() {
       expect(platform.events, isEmpty);
       platform.failState = true;
       await client.getCollectionState();
-      expect(second.single.operation, 'getCollectionState');
+      expect(second.first.outcome, TracerDeliveryOutcome.filtered);
+      expect(second.first.reason, 'before_send');
+      expect(second.last.operation, 'getCollectionState');
+      second.removeAt(0);
       platform.failState = false;
       await client.startCollection(const TracerOptions());
       platform.failState = true;

@@ -595,6 +595,7 @@ class TracerClient {
       return;
     }
     if (_deduplicator.isDuplicate(details.exception, details.stack)) {
+      _filtered(_generation, 'duplicate');
       return;
     }
     final fatal = _options.reportUnhandledErrorsAsFatal;
@@ -621,6 +622,7 @@ class TracerClient {
       return;
     }
     if (_deduplicator.isDuplicate(error, stackTrace)) {
+      _filtered(_generation, 'duplicate');
       return;
     }
     final merged = <String, String>{...this.customKeys, ...customKeys};
@@ -647,12 +649,14 @@ class TracerClient {
       try {
         final filtered = beforeSend(outgoing);
         if (filtered == null) {
+          _filtered(generation, 'before_send');
           _log('event dropped by beforeSend');
           return;
         }
         outgoing = filtered;
       } catch (_) {
         if (options.filterErrorPolicy == TracerFilterErrorPolicy.drop) {
+          _filtered(generation, 'filter_error');
           _log('beforeSend threw; event dropped by filter error policy');
           return;
         }
@@ -676,7 +680,10 @@ class TracerClient {
     }
 
     if (!isEnabled || generation != _generation) return;
-    if (!_limiter.admit(outgoing, options.rateLimit)) return;
+    if (!_limiter.admit(outgoing, options.rateLimit)) {
+      _filtered(generation, 'rate_limit');
+      return;
+    }
     if (options.attachRawStackTraceAsLog &&
         outgoing.stackTrace.raw.isNotEmpty) {
       await _guard(
@@ -884,6 +891,18 @@ class TracerClient {
       return;
     }
     await _guard(() => platform.setUserId(userId), operation: 'setUserId');
+  }
+
+  void _filtered(int generation, String reason) {
+    if (generation != _generation || !isEnabled) return;
+    final listener = _options.deliveryListener;
+    if (listener == null) return;
+    TracerDeliveryDiagnostic(
+      TracerDeliveryState.dropped,
+      reason: reason,
+      backend: platform.backendName,
+      operation: 'recordError',
+    ).notify(listener);
   }
 
   void _diagnose(

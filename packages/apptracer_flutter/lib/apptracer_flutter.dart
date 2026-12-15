@@ -52,6 +52,7 @@ export 'package:apptracer_flutter_platform_interface/apptracer_flutter_platform_
         TracerDiagnosticState,
         TracerDeliveryDiagnostic,
         TracerDeliveryListener,
+        TracerDeliveryOutcome,
         TracerDeliveryState,
         TracerFilterErrorPolicy,
         TracerOptions,

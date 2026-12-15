@@ -20,6 +20,17 @@ class TracerConfigurationReport {
   /// Features implemented by the adapter. Optional native modules may be absent.
   final Set<String> capabilities;
 
+  /// Outcomes which this combination of facade and adapter cannot measure.
+  Set<TracerDeliveryOutcome> get unavailableOutcomes => Set.unmodifiable({
+        if (!capabilities.contains('http_delivery')) ...{
+          TracerDeliveryOutcome.sent,
+          TracerDeliveryOutcome.lost,
+          TracerDeliveryOutcome.rejected,
+        },
+        if (!capabilities.contains('dart_events'))
+          TracerDeliveryOutcome.filtered,
+      });
+
   /// Machine-readable findings without platform exception details.
   final List<String> issues;
 
