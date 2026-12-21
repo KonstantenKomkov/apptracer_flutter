@@ -16,9 +16,6 @@ repositories and the plugin:
 ```kotlin
 pluginManagement {
     repositories {
-        maven("https://nexus-external.vkteam.ru/repository/maven-tracer-public-exposed/") {
-            content { includeGroup("ru.ok.tracer") }
-        }
         google()
         mavenCentral()
         gradlePluginPortal()
@@ -26,17 +23,14 @@ pluginManagement {
 }
 
 plugins {
-    id("ru.ok.tracer") version "1.6.2" apply false
+    id("ru.ok.tracer") version "1.7.0" apply false
 }
 ```
 
-Add VK Nexus to dependency repositories in `android/build.gradle.kts` or
-`dependencyResolutionManagement.repositories`:
+Include Maven Central in the dependency repositories in `android/build.gradle.kts` or
+`dependencyResolutionManagement.repositories`.
 
 ```kotlin
-maven("https://nexus-external.vkteam.ru/repository/maven-tracer-public-exposed/") {
-    content { includeGroup("ru.ok.tracer") }
-}
 google()
 mavenCentral()
 ```
@@ -65,9 +59,9 @@ tracer {
 }
 
 dependencies {
-    implementation(platform("ru.ok.tracer:tracer-platform:1.6.2"))
+    implementation(platform("ru.ok.tracer:tracer-platform:1.7.0"))
     implementation("ru.ok.tracer:tracer-crash-report")
-    // Optional native crash reports:
+    // Optional native minidumps
     implementation("ru.ok.tracer:tracer-crash-report-native")
 }
 ```
@@ -94,19 +88,22 @@ replaces package settings; subclass `ru.apptracer.flutter.TracerApplication`
 and add custom configuration to `super.tracerConfiguration` to retain the
 package's non-fatal rate limit.
 
-Experimental tombstones are off by default. For SDK 1.5.2, 1.6.1 or 1.6.2 on
-Android 12 / API 31+, enable them inside `<application>`:
+On Android 12+ (API 31+), SDK 1.7.0 collects system tombstones by default.
+Only `tracer-crash-report` is required. The optional native module captures
+minidumps and also covers older Android versions. With both mechanisms enabled,
+one crash can produce two reports. To disable tombstones with the adapter's
+default configuration, add this entry inside `<application>`.
 
 ```xml
 <meta-data
     android:name="ru.apptracer.flutter.experimentalTombstoneEnabled"
-    android:value="true" />
+    android:value="false" />
 ```
 
-A custom `HasTracerConfiguration` must instead call
-`setExperimentalTombstoneEnabled(true)` in its existing builder. Do not enable
-both native module and tombstones for the same crash unless MINIDUMP and
-TOMBSTONE duplicates are intended.
+The existing manifest key still works. If it is absent, the SDK default applies.
+For SDK 1.5.2, 1.6.1 and 1.6.2 use `true` to opt in. If your application supplies
+its own `CrashReportConfiguration` through `HasTracerConfiguration`, use
+`setTombstonesEnabled(false)` on its 1.7.0 builder to opt out.
 
 ## Consent and lifecycle
 

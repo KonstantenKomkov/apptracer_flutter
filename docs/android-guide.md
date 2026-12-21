@@ -9,15 +9,12 @@
 событий, а `pluginToken` — сборке для загрузки маппингов и нативных символов.
 
 В существующем `android/settings.gradle.kts` сохраните Flutter `includeBuild`
-и плагины приложения. Добавьте репозиторий в `pluginManagement.repositories`
-и объявите версию плагина:
+и плагины приложения. Проверьте наличие Maven Central в
+`pluginManagement.repositories` и укажите версию плагина.
 
 ```kotlin
 pluginManagement {
     repositories {
-        maven("https://nexus-external.vkteam.ru/repository/maven-tracer-public-exposed/") {
-            content { includeGroup("ru.ok.tracer") }
-        }
         google()
         mavenCentral()
         gradlePluginPortal()
@@ -25,17 +22,14 @@ pluginManagement {
 }
 
 plugins {
-    id("ru.ok.tracer") version "1.6.2" apply false
+    id("ru.ok.tracer") version "1.7.0" apply false
 }
 ```
 
-Для зависимостей добавьте тот же репозиторий в `android/build.gradle.kts`
-или `dependencyResolutionManagement.repositories`:
+Для зависимостей укажите Maven Central в `android/build.gradle.kts`
+или `dependencyResolutionManagement.repositories`.
 
 ```kotlin
-maven("https://nexus-external.vkteam.ru/repository/maven-tracer-public-exposed/") {
-    content { includeGroup("ru.ok.tracer") }
-}
 google()
 mavenCentral()
 ```
@@ -64,9 +58,9 @@ tracer {
 }
 
 dependencies {
-    implementation(platform("ru.ok.tracer:tracer-platform:1.6.2"))
+    implementation(platform("ru.ok.tracer:tracer-platform:1.7.0"))
     implementation("ru.ok.tracer:tracer-crash-report")
-    // Опционально, для нативных падений:
+    // Опционально, для минидампов нативных падений
     implementation("ru.ok.tracer:tracer-crash-report-native")
 }
 ```
@@ -94,18 +88,22 @@ androidPluginToken=...
 лимит нефатальных событий пакета, наследуйте `ru.apptracer.flutter.TracerApplication`
 и расширьте `super.tracerConfiguration`.
 
-Экспериментальные tombstones выключены по умолчанию. Для SDK 1.5.2, 1.6.1
-или 1.6.2 на Android 12 / API 31+ добавьте в `<application>`:
+На Android 12 и новее (API 31+) SDK 1.7.0 по умолчанию собирает системные
+tombstones. Для этого достаточно `tracer-crash-report`. Нативный модуль собирает
+минидампы и работает в том числе на более ранних версиях Android. Если включить
+оба механизма, одно падение может дать два отчёта. Чтобы отключить tombstones
+при стандартной конфигурации адаптера, добавьте в `<application>` такую запись.
 
 ```xml
 <meta-data
     android:name="ru.apptracer.flutter.experimentalTombstoneEnabled"
-    android:value="true" />
+    android:value="false" />
 ```
 
-Если конфигурацией управляет собственный `HasTracerConfiguration`, вызовите
-`setExperimentalTombstoneEnabled(true)` в его builder. При одновременном
-включении нативного модуля и tombstones одно падение может дать два отчёта.
+Имя ключа сохранено для совместимости. Если ключа нет, действует настройка SDK.
+В SDK 1.5.2, 1.6.1 и 1.6.2 для включения укажите `true`. Если приложение само
+задаёт `CrashReportConfiguration` через `HasTracerConfiguration`, для отключения
+сбора в SDK 1.7.0 вызовите `setTombstonesEnabled(false)` при создании конфигурации.
 
 ## Согласие и символизация
 

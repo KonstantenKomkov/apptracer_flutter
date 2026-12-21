@@ -26,7 +26,8 @@ import ru.ok.tracer.crash.report.CrashReportConfiguration;
  * hour. An application that hits the cap loses errors silently, which is the
  * failure mode a crash reporter can least afford.
  *
- * <p>Tombstones can be enabled explicitly through application manifest metadata.
+ * <p>Tombstones follow the host SDK default (enabled since 1.7.0) unless
+ * explicitly overridden through application manifest metadata.
  * {@code setDebugUpload} would start sending from debug
  * builds, and {@code setSendAnr} costs an ANR watchdog — both are decisions for
  * the application, not for a wrapper.
@@ -78,7 +79,7 @@ import ru.ok.tracer.crash.report.CrashReportConfiguration;
  */
 public final class TracerAutoConfig {
 
-    /** Application metadata opt-in; requires Tracer SDK 1.5.2 and Android 12+. */
+    /** Manifest override for Android 12+. Keep the original key for existing hosts. */
     public static final String EXPERIMENTAL_TOMBSTONE_ENABLED =
             "ru.apptracer.flutter.experimentalTombstoneEnabled";
 
@@ -91,18 +92,25 @@ public final class TracerAutoConfig {
      * "what the package turns on" is written down once.
      */
     public static List<TracerConfiguration> defaultConfigurations() {
-        return defaultConfigurations(false);
+        return Collections.<TracerConfiguration>singletonList(defaultBuilder().build());
     }
 
-    /** Builds defaults with an explicit tombstone opt-in for native hosts. */
-    public static List<TracerConfiguration> defaultConfigurations(boolean tombstoneEnabled) {
-        CrashReportConfiguration.Builder builder = new CrashReportConfiguration.Builder()
+    private static CrashReportConfiguration.Builder defaultBuilder() {
+        return new CrashReportConfiguration.Builder()
                 .setExperimentalNonFatalRateLimitEnabled(Boolean.TRUE);
-        // Keep the default path compatible with hosts still using SDK 1.4.0.
-        if (tombstoneEnabled) builder.setExperimentalTombstoneEnabled(true);
-        return Collections.<TracerConfiguration>singletonList(
-                builder.build()
-        );
+    }
+
+    /** Builds defaults with an explicit tombstone override for native hosts. */
+    public static List<TracerConfiguration> defaultConfigurations(boolean tombstoneEnabled) {
+        CrashReportConfiguration.Builder builder = defaultBuilder();
+        try {
+            builder.setTombstonesEnabled(tombstoneEnabled);
+        } catch (NoSuchMethodError legacySdk) {
+            // 1.5.2–1.6.2 use the experimental setter and default to false.
+            // 1.4.0 has neither setter and needs no call for an explicit false.
+            if (tombstoneEnabled) builder.setExperimentalTombstoneEnabled(true);
+        }
+        return Collections.<TracerConfiguration>singletonList(builder.build());
     }
 
     /** Reads the manifest before either automatic or deferred SDK startup. */
@@ -110,8 +118,10 @@ public final class TracerAutoConfig {
         try {
             ApplicationInfo info = context.getPackageManager().getApplicationInfo(
                     context.getPackageName(), PackageManager.GET_META_DATA);
-            return defaultConfigurations(info.metaData != null
-                    && info.metaData.getBoolean(EXPERIMENTAL_TOMBSTONE_ENABLED, false));
+            if (info.metaData == null || !info.metaData.containsKey(EXPERIMENTAL_TOMBSTONE_ENABLED)) {
+                return defaultConfigurations();
+            }
+            return defaultConfigurations(info.metaData.getBoolean(EXPERIMENTAL_TOMBSTONE_ENABLED));
         } catch (PackageManager.NameNotFoundException impossible) {
             throw new IllegalStateException("Application metadata unavailable", impossible);
         }
@@ -132,7 +142,7 @@ public final class TracerAutoConfig {
         return installConfigurations(defaultConfigurations());
     }
 
-    /** Applies the manifest opt-in while preserving host configuration precedence. */
+    /** Applies the manifest override while preserving host configuration precedence. */
     public static boolean install(Context context) {
         if (isTracerInitialized()) return false;
         return installConfigurations(defaultConfigurations(context));

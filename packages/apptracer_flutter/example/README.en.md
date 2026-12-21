@@ -170,17 +170,18 @@ for scenarios and evidence limits. Collection, revocation and delivery verificat
 is complete for Android, iOS and Web. The evidence ledger records remaining
 symbolication limits for Android native and optimized Web frames.
 
-Android uses SDK/BOM and Gradle plugin 1.6.2 from [VK Nexus](https://nexus-external.vkteam.ru/repository/maven-tracer-public-exposed/).
-The native crash module is included; experimental tombstones are off by default.
-For a separate tombstone probe use `-Ptracer.verificationTombstones=true` with
-`-Ptracer.verificationNativeModule=false`; otherwise one crash can produce two reports.
+Android uses the 1.7.0 BOM and Gradle plugin from Maven Central.
+The example includes the native module and disables tombstones to avoid
+duplicate reports. Use `-Ptracer.verificationNativeModule=false` to test
+tombstones alone on Android 12+. Override the example's choice explicitly
+with `-Ptracer.verificationTombstones=true` or `false`.
 Disable full configuration cache with Gradle `--no-configuration-cache`.
 Kotlin file/line in Tracer remain inaccurate; retain the exact mapping for local
 Retrace. [Acceptance and limits](../../../docs/android-sdk-1.6.1-acceptance.md).
-See [tombstone setup](../README.en.md#android-tombstones-sdk-152).
+See [tombstone setup](../README.en.md#android-tombstones).
 
 
-### Optional HeapDumps / DiskUsage (Android 1.6.2)
+### Optional HeapDumps / DiskUsage (Android 1.7.0)
 
 `-Ptracer.diagnostics=true` adds a separate diagnostics flavor/application ID.
 It cannot be combined with managed `tracer.deferred`: WorkManager cleanup for

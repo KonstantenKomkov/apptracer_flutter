@@ -24,7 +24,7 @@ import ru.ok.tracer.crash.report.TracerCrashReport;
 import ru.ok.tracer.crash.report.CrashReportConfiguration;
 import ru.ok.tracer.startup.TracerStartup;
 
-/** Process-scoped adapter for the inspected 1.4.0, 1.5.2, 1.6.1 and 1.6.2 startup graphs.
+/** Process-scoped adapter for the inspected 1.4.0, 1.5.2, 1.6.1, 1.6.2 and 1.7.0 startup graphs.
  * The historical class name is retained for existing native integrations. */
 public final class Sdk140ConsentRuntime {
     public interface Completion { void complete(Map<String, String> result); }
@@ -111,7 +111,11 @@ public final class Sdk140ConsentRuntime {
     }
 
     static boolean hasRuntimeEnable(String version) {
-        return "1.6.1".equals(version) || "1.6.2".equals(version);
+        return "1.6.1".equals(version) || "1.6.2".equals(version) || "1.7.0".equals(version);
+    }
+
+    static boolean hasTestIds(String version) {
+        return "1.6.2".equals(version) || "1.7.0".equals(version);
     }
 
     static boolean supportsEnable() {
@@ -298,7 +302,7 @@ public final class Sdk140ConsentRuntime {
                 Sdk140DiagnosticBuffers.clear(
                         read(Tracer.INSTANCE, "tagsStorage"), read(Tracer.INSTANCE, "stateStorage"),
                         read(TracerCrashReport.INSTANCE, "crashLoggerInternal"), controlled.coreConfiguration());
-                if ("1.6.2".equals(sdkVersion())) {
+                if (hasTestIds(sdkVersion())) {
                     Sdk140DiagnosticBuffers.clearTestIds(read(Tracer.INSTANCE, "testIdsStorage"),
                             controlled.coreConfiguration());
                 }
@@ -398,7 +402,7 @@ public final class Sdk140ConsentRuntime {
 
     private static File root(Application application) { return new File(application.getCacheDir(), "tracer"); }
     private static void clearDiagnosticRoots(Application application) throws Exception {
-        // SDK 1.4.0, 1.5.2, 1.6.1 and 1.6.2 store crash/session queues under cache/tracer and the
+        // Supported SDKs store crash/session queues under cache/tracer and the
         // stable device identifier under files/tracer. Both outlive one process.
         DiagnosticFiles.clear(root(application));
         DiagnosticFiles.clear(new File(application.getFilesDir(), "tracer"));

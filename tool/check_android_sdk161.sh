@@ -6,7 +6,7 @@ if [[ $# -gt 1 || ( $# -eq 1 && "$1" != --fresh-cache ) ]]; then
   echo "Usage: $0 [--fresh-cache]" >&2
   exit 2
 fi
-verification_dir="$(mktemp -d "${TMPDIR:-/tmp}/apptracer-sdk162-build.XXXXXX")"
+verification_dir="$(mktemp -d "${TMPDIR:-/tmp}/apptracer-sdk170-build.XXXXXX")"
 echo "Android verification artifacts: $verification_dir"
 gradle_args=(--console=plain --no-build-cache --no-configuration-cache
   -PskipDependencyChecks=true -Ptarget-platform=android-arm64
@@ -24,7 +24,7 @@ if [[ $# -eq 1 ]]; then
 fi
 # CI needs only a placeholder app token with both uploads disabled. The init
 # script independently blocks vendor upload task types as a verification guard.
-export TRACER_APP_TOKEN=android-sdk162-build-placeholder
+export TRACER_APP_TOKEN=android-sdk170-build-placeholder
 unset TRACER_PLUGIN_TOKEN
 gradle_args+=(-Ptracer.uploadMapping=false -Ptracer.uploadNativeSymbols=false)
 cd "$repo_root/packages/apptracer_flutter/example"

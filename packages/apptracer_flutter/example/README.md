@@ -189,16 +189,17 @@ env 'ORG_GRADLE_PROJECT_tracer.deferred=true' \
 Ограничения расшифровки Android native и оптимизированных Web-кадров описаны
 в журнале проверки.
 
-Android использует SDK/BOM и Gradle-плагин 1.6.2 из [VK Nexus](https://nexus-external.vkteam.ru/repository/maven-tracer-public-exposed/).
-Модуль нативных крэшей включён; experimental tombstones выключены по умолчанию.
-Для отдельной tombstone-пробы используйте `-Ptracer.verificationTombstones=true`
-и `-Ptracer.verificationNativeModule=false`, иначе один крэш может дать два отчёта.
+Android использует BOM и Gradle-плагин 1.7.0 из Maven Central.
+В примере нативный модуль включён, а tombstones отключены во избежание дублей.
+Для проверки только tombstones на Android 12+ укажите
+`-Ptracer.verificationNativeModule=false`. Настройку примера можно переопределить
+через `-Ptracer.verificationTombstones=true` или `false`.
 Полный configuration cache выключайте: `--no-configuration-cache` для Gradle.
 Kotlin file/line в консоли Tracer остаются неточными; сохраняйте mapping для
 локального Retrace. [Приёмка и ограничения](../../../docs/android-sdk-1.6.1-acceptance.md).
-См. [настройку tombstones](../README.md#android-tombstones-sdk-152).
+См. [настройку tombstones](../README.md#android-tombstones).
 
-### Опциональные HeapDumps / DiskUsage (Android 1.6.2)
+### Опциональные HeapDumps / DiskUsage (Android 1.7.0)
 
 Отдельная проверочная конфигурация `-Ptracer.diagnostics=true` добавляет flavor
 `diagnostics` с собственным application ID. Она не совместима с управляемым

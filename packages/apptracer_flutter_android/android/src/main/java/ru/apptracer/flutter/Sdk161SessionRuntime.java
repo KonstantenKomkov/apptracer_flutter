@@ -13,7 +13,7 @@ import ru.ok.tracer.Tracer;
 import ru.ok.tracer.crash.report.TracerCrashReport;
 import ru.ok.tracer.startup.TracerStartup;
 
-/** Recreates the audited crash-only 1.6.1/1.6.2 graph after completed managed purge.
+/** Recreates the audited crash-only graph after completed managed purge.
  * Never reopens old executors/stores. Called on main only after all old writers
  * drained and the main-queue cleanup barrier completed. No automatic-mode reset. */
 final class Sdk161SessionRuntime {
@@ -21,7 +21,7 @@ final class Sdk161SessionRuntime {
 
     static void prepare() throws Exception {
         if (!Sdk140ConsentRuntime.supportsEnable() || !Tracer.isDisabled()) {
-            throw new IllegalStateException("restart requires a retired SDK 1.6.1 or 1.6.2");
+            throw new IllegalStateException("restart requires a retired SDK with runtime enable support");
         }
         // Resolve every private contract before mutating any SDK object.
         List<LazyReset> resets = new ArrayList<>();

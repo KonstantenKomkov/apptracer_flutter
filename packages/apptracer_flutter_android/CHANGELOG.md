@@ -7,6 +7,13 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the version is below `1.0.0`, a breaking change bumps the minor version,
 as pub.dev expects.
 
+## [0.5.1] - 2026-12-21
+
+- Support Tracer Android SDK 1.7.0, including deferred collection and cleanup.
+- Follow the SDK tombstone default (enabled on Android 12+ in 1.7.0) and
+  honor explicit `false` in the existing manifest override.
+- Remove rejected reports from the SDK 1.7.0 background queue.
+
 ## [0.5.0] - 2026-11-23
 
 - Use platform interface 0.3.0 for the shared delivery diagnostics API.

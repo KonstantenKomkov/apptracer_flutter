@@ -74,6 +74,18 @@ These APIs require `apptracer_flutter_android ^0.4.0` and
 See [release-1.2.0.md](release-1.2.0.md) and
 [task-23-collection-lifecycle.md](task-23-collection-lifecycle.md).
 
+## Android SDK 1.7.0 migration
+
+Use `apptracer_flutter ^2.1.1` with `apptracer_flutter_android ^0.5.1`.
+Update both the `ru.ok.tracer` Gradle plugin and the `tracer-platform` BOM to
+`1.7.0` and run a clean build. Both are available from Maven Central. Keep VK
+Nexus configured for older hosts that still resolve SDK 1.6.2 from there.
+
+On Android 12+, `tracer-crash-report` now collects tombstones by default.
+Review the [manifest override and native module settings](android-guide.en.md#debug-and-native-crashes)
+to avoid duplicate native reports. The adapter also supports pause, resume
+and deferred session recreation after successful cleanup on 1.7.0.
+
 ## Android SDK 1.6.2 migration
 
 Use `apptracer_flutter ^1.2.1` (Android adapter `^0.4.1`) and follow the current

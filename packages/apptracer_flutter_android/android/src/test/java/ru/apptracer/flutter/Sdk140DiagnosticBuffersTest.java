@@ -17,7 +17,8 @@ public final class Sdk140DiagnosticBuffersTest {
     public static void main(String[] args) throws Exception {
         loadedStoresAreRetired();
         uninitializedStoreIsNotLoaded();
-        if ("1.6.2".equals(Class.forName("ru.ok.tracer.BuildConfig").getField("LIBRARY_VERSION").get(null))) {
+        Object version = Class.forName("ru.ok.tracer.BuildConfig").getField("LIBRARY_VERSION").get(null);
+        if ("1.6.2".equals(version) || "1.7.0".equals(version)) {
             testIdsAreRetired();
         }
         incompatibleStoreFails();

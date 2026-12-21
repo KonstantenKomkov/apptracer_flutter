@@ -7,6 +7,13 @@ and this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 While the version is below `1.0.0`, a breaking change bumps the minor version,
 as pub.dev expects.
 
+## 2.1.1 - 2026-12-21
+
+- Require `apptracer_flutter_android ^0.5.1` for Tracer Android SDK 1.7.0.
+- Update the Android example to Tracer SDK and Gradle plugin 1.7.0 from
+  Maven Central. The example disables tombstones when using native minidumps
+  to avoid duplicate reports.
+
 ## 2.1.0 - 2026-12-15
 
 - Add opt-in rate limits, sensitive data masking, Flutter navigation breadcrumbs

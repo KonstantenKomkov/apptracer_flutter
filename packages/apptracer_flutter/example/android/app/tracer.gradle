@@ -36,9 +36,8 @@ if (verificationApiUrl && !(verificationApiUrl ==~ /http:\/\/127\.0\.0\.1:[0-9]{
 def verificationBuildDisabled = providers.gradleProperty('tracer.verificationBuildDisabled')
     .getOrElse('false') == 'true'
 def verificationNativeModule = booleanSetting('tracer.verificationNativeModule', true)
-// Opt in separately: enabling this alongside the native module emits both a
-// TOMBSTONE and a MINIDUMP for the same SIGSEGV on API 31+.
-def verificationTombstones = booleanSetting('tracer.verificationTombstones', false)
+// Avoid a TOMBSTONE and a MINIDUMP for the same SIGSEGV on API 31+.
+def verificationTombstones = booleanSetting('tracer.verificationTombstones', !verificationNativeModule)
 
 if (!tracerAppToken) {
     throw new GradleException(
@@ -127,7 +126,7 @@ tracer {
 }
 
 dependencies {
-    implementation platform('ru.ok.tracer:tracer-platform:1.6.2')
+    implementation platform('ru.ok.tracer:tracer-platform:1.7.0')
     implementation 'ru.ok.tracer:tracer-crash-report'
     if (verificationNativeModule) {
         implementation 'ru.ok.tracer:tracer-crash-report-native'

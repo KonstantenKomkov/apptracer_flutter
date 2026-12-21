@@ -22,12 +22,14 @@ import ru.ok.tracer.crash.report.CrashReportConfiguration
 class TracerAutoConfigTest {
 
     @Test
-    fun `enables the non-fatal rate limit`() {
+    fun `enables the non-fatal rate limit and preserves the SDK tombstone default`() {
         val configuration = TracerAutoConfig.defaultConfigurations().single()
 
         assertTrue(configuration is CrashReportConfiguration)
         assertTrue(configuration.readsRateLimitAsEnabled())
-        assertFalse(configuration.readsTombstoneAsEnabled())
+        val sdkDefault = CrashReportConfiguration.Builder().build().readsTombstoneAsEnabled()
+        assertTrue(sdkDefault)
+        assertEquals(sdkDefault, configuration.readsTombstoneAsEnabled())
     }
 
     @Test
@@ -39,8 +41,10 @@ class TracerAutoConfigTest {
     }
 
     @Test
-    fun `explicit false keeps tombstones disabled`() {
-        assertFalse(TracerAutoConfig.defaultConfigurations(false).single().readsTombstoneAsEnabled())
+    fun `explicit false disables tombstones and preserves the non-fatal rate limit`() {
+        val configuration = TracerAutoConfig.defaultConfigurations(false).single()
+        assertFalse(configuration.readsTombstoneAsEnabled())
+        assertTrue(configuration.readsRateLimitAsEnabled())
     }
 
     @Test

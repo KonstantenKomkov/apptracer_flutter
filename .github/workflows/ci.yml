@@ -467,7 +467,7 @@ jobs:
 
   android-configuration-cache:
     if: github.event_name != 'schedule'
-    name: Android SDK 1.6.2 configuration cache
+    name: Android SDK 1.7.0 configuration cache
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:

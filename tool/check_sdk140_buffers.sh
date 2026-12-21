@@ -29,6 +29,9 @@ case "$(shasum -a 256 "$commons" | awk '{print $1}')" in
   6aed798120efb46e07bdaa1eaefb9b43d278fdf175398100386a391defa80eee)
     verify_hash "$crash" 86081b151d305f41a531053b2a8728bfeeaa08ce5bac1477ab2aafe98bcd32ce
     verify_hash "$base" d0c6eeaf97ee9d6984796ac82eaa56602817b43ffe6f0ef026357ad52f0b0e58 ;;
+  4a7fbcf86f36737fe4178c41ff4244fc7b012a8200e5f8924656355373f79154)
+    verify_hash "$crash" 08d7a076584582b0c38bc2ffa0969a4970206c56af17decd335687777bb69fe5
+    verify_hash "$base" c1324aeb5d7c6e5f1bf14b557bf8b21098e38da51ef4f502a4980857bb159249 ;;
   *) echo "Unverified SDK commons artifact: re-audit before updating its hash" >&2; exit 1 ;;
 esac
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
