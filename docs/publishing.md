@@ -1,5 +1,31 @@
 # Publishing
 
+## Android SDK 1.7.0 release
+
+Published on 2026-12-21 from [v2.1.1](https://github.com/KonstantenKomkov/apptracer_flutter/tree/v2.1.1),
+commit `fe4565a`. Both publication dry runs used hosted dependencies without
+overrides and had zero warnings or hints. The downloaded archives matched
+the pub.dev SHA-256 values and every packaged file matched the release commit.
+
+| Published package | Files verified | Archive SHA-256 |
+|---|---:|---|
+| [apptracer_flutter_android 0.5.1](https://pub.dev/packages/apptracer_flutter_android/versions/0.5.1) | 47 | `abd37afaaaa8b5933989dc6567fa94dbfee46e0139a2a13c554a9d5f674d67b5` |
+| [apptracer_flutter 2.1.1](https://pub.dev/packages/apptracer_flutter/versions/2.1.1) | 133 | `960487899c03f892e2872601a628640cfc9476c44a0747da5d3b42dd420f237d` |
+
+Flutter 3.47.4 passed analysis, 146 facade tests, two Android channel tests
+and four example tests. All 44 Android unit tests passed. Release APKs with
+R8 built with and without Tracer. A fresh copy of the example resolved both
+published packages without overrides, passed analysis and its four tests,
+and built an ARM64 release APK with Tracer 1.7.0.
+
+On an Android 15 ARM64 emulator, the deferred example sent synthetic reports
+to a local HTTP receiver. After one native crash in each configuration,
+the receiver got one `TOMBSTONE` without the native module and one `MINIDUMP`
+with the native module and tombstones disabled. Event filtering, context
+restoration and four restart cycles in each of the online and offline tests
+passed. These checks cover local delivery only. See the
+[Android migration notes](release-history.md#android-sdk-170-migration).
+
 ## Flutter 2.1.0 release
 
 Published on 2026-12-15 from [v2.1.0](https://github.com/KonstantenKomkov/apptracer_flutter/tree/v2.1.0),

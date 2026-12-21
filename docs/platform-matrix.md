@@ -1,6 +1,6 @@
 # Platform matrix
 
-The table covers the published facade 2.1.0 and optional desktop adapter 2.0.0.
+The table covers the published facade 2.1.1 and optional desktop adapter 2.0.0.
 Each acceptance record identifies the SDK, hardware or emulator and build used.
 
 ## Summary
@@ -18,10 +18,10 @@ Each acceptance record identifies the SDK, hardware or emulator and build used.
 Android, iOS and Web register with the facade by default. For macOS, Windows or Ubuntu, add the
 [hosted desktop package](desktop-migration.md). For Flutter Aurora, add the
 [source adapter](aurora-release.md) to the Aurora application.
-[Facade 2.1.0](publishing.md#flutter-210-release) requires platform interface
-`^0.3.2`, Web `^0.3.1`, Android `^0.5.0` and iOS `^0.3.0`. Web requires HTTP
+[Facade 2.1.1](publishing.md#android-sdk-170-release) requires platform interface
+`^0.3.2`, Web `^0.3.1`, Android `^0.5.1` and iOS `^0.3.0`. Web requires HTTP
 `^0.3.1`. Queue inspection and flushing are available for the HTTP transport.
-Other active adapters report `unsupported`. The [previous release](publishing.md#aurora-and-facade-200)
+Other active adapters report `unsupported`. [Version 2.0.0](publishing.md#aurora-and-facade-200)
 introduced the optional Aurora adapter.
 
 The [Android context checks](android-event-context.md) document which native values the adapter restores after each Dart report.
@@ -66,7 +66,7 @@ ANR dialog complained.
 | Item | Value | How it was checked |
 |---|---|---|
 | Runtime artefacts | `ru.ok.tracer:tracer-platform` (BOM), `tracer-crash-report`, `tracer-crash-report-native`, `tracer-heap-dumps`, `tracer-disk-usage`, `tracer-profiler-sampling`, `tracer-profiler-systrace` | [Maven Central](https://repo.maven.apache.org/maven2/ru/ok/tracer/tracer-platform/1.7.0/tracer-platform-1.7.0.pom) |
-| Integrated version | `1.7.0` | SDK bytecode and JVM compatibility tests |
+| Integrated version | `1.7.0` | [Release builds and Android 15 checks](publishing.md#android-sdk-170-release) |
 | Gradle plugin | `id("ru.ok.tracer") version "1.7.0"` | Maven Central plugin marker |
 | Tombstones | Enabled by default on Android 12+ with `tracer-crash-report` alone | 1.7.0 `CrashReportConfiguration` bytecode |
 | `minSdkVersion` | **21** | `AndroidManifest.xml` inside `tracer-commons-1.7.0.aar` |
