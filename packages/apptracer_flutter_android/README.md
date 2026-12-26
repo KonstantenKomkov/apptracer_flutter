@@ -46,13 +46,13 @@ SDK Tracer подключён здесь как `compileOnly`, поэтому е
 
 [Поддерживаемые SDK и минимальная версия Android](../../docs/platform-matrix.md#android).
 
-## Android tombstones (SDK 1.5.2)
+## Android tombstones
 
 [Флаг манифеста, свой Application и дубли отчётов](../../docs/android-guide.md#debug-and-native-crashes).
 
-### Обновление до Android SDK 1.6.2
+### Обновление до Android SDK 1.7.0
 
-[Настройка Gradle](../../docs/android-guide.md) и [заметки о миграции](../../docs/release-history.md#android-sdk-162-migration).
+[Настройка Gradle](../../docs/android-guide.md) и [заметки о миграции](../../docs/release-history.md#android-sdk-170-migration).
 
 ## Runtime API в apptracer_flutter 1.2.0
 

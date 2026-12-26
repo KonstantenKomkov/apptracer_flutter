@@ -5,7 +5,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 
-/** Revokes the extra SequentialExecutor queue installed by Tracer 1.4.0 / 1.5.2 / 1.6.1 / 1.6.2. */
+/** Revokes the extra SequentialExecutor queue installed by the supported Tracer SDKs. */
 final class Sdk140BackgroundExecutor implements Executor {
     private final RevocableExecutor executor;
     private final RevocableExecutor.FailureHandler failures;
@@ -76,7 +76,7 @@ final class Sdk140BackgroundExecutor implements Executor {
         return executor.awaitIdle(timeout, unit);
     }
 
-    /** Only add/poll/isEmpty are used by the inspected vendor bytecode. */
+    /** Forward all operations used by the SDK to the original queue. */
     private static final class RevocableQueue extends ConcurrentLinkedQueue<Runnable> {
         private final ConcurrentLinkedQueue<Runnable> source;
         private boolean open = true;
@@ -87,6 +87,8 @@ final class Sdk140BackgroundExecutor implements Executor {
             if (task == null) throw new NullPointerException("task");
             return open && source.add(task);
         }
+        // Since 1.7.0 the SDK removes the submitted task if the host executor rejects it.
+        @Override public synchronized boolean remove(Object task) { return source.remove(task); }
         @Override public synchronized Runnable poll() { return open ? source.poll() : null; }
         @Override public synchronized boolean isEmpty() { return !open || source.isEmpty(); }
         synchronized void close() { open = false; source.clear(); }

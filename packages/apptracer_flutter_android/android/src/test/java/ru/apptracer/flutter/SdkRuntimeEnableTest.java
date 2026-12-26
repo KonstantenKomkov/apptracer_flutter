@@ -14,12 +14,13 @@ public final class SdkRuntimeEnableTest {
     public static void main(String[] args) throws Exception {
         String version = (String) Class.forName("ru.ok.tracer.BuildConfig")
                 .getField("LIBRARY_VERSION").get(null);
-        if (!java.util.Arrays.asList("1.4.0", "1.5.2", "1.6.1", "1.6.2").contains(version)) {
+        if (!java.util.Arrays.asList("1.4.0", "1.5.2", "1.6.1", "1.6.2", "1.7.0").contains(version)) {
             throw new AssertionError("Unaudited runtime: " + version);
         }
+        checkTombstones(version);
         Class.forName("ru.ok.tracer.base.apptoken.AppTokenUtils")
                 .getMethod("isTracerBuildDisabled", android.content.Context.class);
-        boolean resumable = "1.6.1".equals(version) || "1.6.2".equals(version);
+        boolean resumable = "1.6.1".equals(version) || "1.6.2".equals(version) || "1.7.0".equals(version);
         Field disabled = field(Tracer.class, resumable ? "disabledInRuntime" : "isDisabled");
         Field configs = field(Tracer.class, "runtimeConfigs");
         Field configDisabled = field(TracerCrashReport.class, "isConfigDisabled");
@@ -50,6 +51,19 @@ public final class SdkRuntimeEnableTest {
             disabled.setBoolean(null, wasDisabled);
             initialized.set(wasInitialized);
             Logger.INSTANCE.setDelegate$tracer_commons_release(previousLogger);
+        }
+    }
+
+    private static void checkTombstones(String version) throws Exception {
+        Object defaults = TracerAutoConfig.defaultConfigurations().get(0);
+        Object disabled = TracerAutoConfig.defaultConfigurations(false).get(0);
+        if ("1.4.0".equals(version)) return; // No tombstone API.
+        java.lang.reflect.Method getter = defaults.getClass()
+                .getMethod("getTombstoneEnabled$tracer_crash_report_release");
+        Object enabled = TracerAutoConfig.defaultConfigurations(true).get(0);
+        if (!getter.invoke(defaults).equals("1.7.0".equals(version))
+                || (Boolean) getter.invoke(disabled) || !(Boolean) getter.invoke(enabled)) {
+            throw new AssertionError("Unexpected tombstone configuration for " + version);
         }
     }
 

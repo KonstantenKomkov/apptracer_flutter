@@ -1,5 +1,5 @@
 group = 'ru.apptracer.flutter'
-version = '0.5.0'
+version = '0.5.1'
 
 buildscript {
     ext.kotlin_version = '1.9.24'
@@ -15,10 +15,6 @@ buildscript {
 
 rootProject.allprojects {
     repositories {
-        maven {
-            url = uri("https://nexus-external.vkteam.ru/repository/maven-tracer-public-exposed/")
-            content { includeGroup("ru.ok.tracer") }
-        }
         google()
         mavenCentral()
     }
@@ -92,7 +88,7 @@ if (kotlinExtension?.hasProperty('compilerOptions')) {
     }
 }
 
-def tracerSdkVersion = '1.6.2'
+def tracerSdkVersion = '1.7.0'
 
 dependencies {
     // Deliberately compileOnly.

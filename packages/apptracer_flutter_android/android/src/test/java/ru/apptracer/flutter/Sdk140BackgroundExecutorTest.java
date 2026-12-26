@@ -5,6 +5,7 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -22,7 +23,27 @@ public final class Sdk140BackgroundExecutorTest {
         revokeBeforeFirstTask();
         unexpectedRunnerCannotReportSuccessfulDrain();
         productionBindingFailureUsesCallback();
-        System.out.println("Sdk140BackgroundExecutor: 6 vendor queue checks passed");
+        Object version = Class.forName("ru.ok.tracer.BuildConfig").getField("LIBRARY_VERSION").get(null);
+        if ("1.7.0".equals(version)) rejectedReportIsNotRetried();
+        System.out.println("Sdk140BackgroundExecutor: vendor queue checks passed for " + version);
+    }
+
+    private static void rejectedReportIsNotRetried() throws Exception {
+        AtomicInteger attempts = new AtomicInteger();
+        Sdk140BackgroundExecutor controlled = new Sdk140BackgroundExecutor(task -> {
+            if (attempts.getAndIncrement() == 0) throw new RejectedExecutionException();
+            task.run();
+        }, null);
+        Executor sdk = sdk(controlled);
+        AtomicInteger sent = new AtomicInteger();
+        try {
+            sdk.execute(sent::incrementAndGet);
+            throw new AssertionError("host rejection did not propagate");
+        } catch (RejectedExecutionException expected) { }
+        check(storedTasks(sdk).isEmpty(), "SDK retained rejected report");
+        sdk.execute(sent::incrementAndGet);
+        controlled.close();
+        check(sent.get() == 1, "rejected report replayed or new report lost");
     }
 
     private static void queuedReportsAreReleased() throws Exception {

@@ -171,15 +171,15 @@ The package preserves the verbatim trace and `build_id`. Symbols must come from
 the exact build; manual decoding with `flutter symbolize` is described in
 [symbolication.md](../../docs/symbolication.md).
 
-### Android tombstones (SDK 1.5.2)
+### Android tombstones
 
-Experimental tombstones are off by default. See
+SDK 1.7.0 collects tombstones by default on Android 12+ with just `tracer-crash-report`. See
 [debug and native crashes](../../docs/android-guide.en.md#debug-and-native-crashes)
 for setup and limitations.
 
-### Upgrading to Android SDK 1.6.2
+### Upgrading to Android SDK 1.7.0
 
-See the migration notes and known limitations in the [release history](../../docs/release-history.md#android-sdk-162-migration).
+See the migration notes and known limitations in the [release history](../../docs/release-history.md#android-sdk-170-migration).
 
 ## Runtime APIs in apptracer_flutter 1.2.0
 

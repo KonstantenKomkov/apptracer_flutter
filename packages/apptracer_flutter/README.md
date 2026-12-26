@@ -167,14 +167,15 @@ ingest, Firebase — SDK и ingest Google. Данные и ограничени�
 ручная расшифровка через `flutter symbolize` описана в
 [symbolication.md](../../docs/symbolication.md).
 
-### Android tombstones (SDK 1.5.2)
+### Android tombstones
 
-Экспериментальные tombstones выключены по умолчанию. Настройка и ограничения —
+В SDK 1.7.0 сбор включён по умолчанию на Android 12+. Достаточно модуля
+`tracer-crash-report`. Как отключить сбор и избежать дублей, описано
 в [Android-руководстве](../../docs/android-guide.md#debug-and-native-crashes).
 
-### Обновление до Android SDK 1.6.2
+### Обновление до Android SDK 1.7.0
 
-Инструкции по обновлению и известные ограничения — в [хронологии](../../docs/release-history.md#android-sdk-162-migration).
+Инструкции по обновлению и известные ограничения — в [хронологии](../../docs/release-history.md#android-sdk-170-migration).
 
 ## Runtime API в apptracer_flutter 1.2.0
 

@@ -10,7 +10,7 @@ import java.util.concurrent.Executors;
 import javax.inject.Provider;
 import ru.ok.tracer.Tracer;
 
-/** Explicit optional SDK 1.6.1/1.6.2 commands; never installs modules or starts the SDK. */
+/** Explicit optional SDK commands; never installs modules or starts the SDK. */
 public final class TracerDiagnostics {
     public interface Completion { void complete(Map<String, String> result); }
     private static volatile boolean heapEnabled;

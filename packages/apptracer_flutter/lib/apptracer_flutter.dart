@@ -180,7 +180,7 @@ abstract final class Tracer {
   static Future<void> stopCollection() => _client.stop();
 
   /// Pauses a live session without deleting its reports, keys or user ID.
-  /// Available on Android SDK 1.6.1 and 1.6.2.
+  /// Available on Android SDK 1.6.1, 1.6.2 and 1.7.0.
   /// Does not cancel uploads. Use stopAndClearCollection for logout.
   static Future<TracerCollectionResult> pauseCollection() =>
       _client.pauseCollection();

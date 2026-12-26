@@ -50,7 +50,7 @@ final class ConsentTracerApplication extends Application implements HasTracerCon
         background = new Sdk140BackgroundExecutor(executor(core.getBgExecutor$tracer_commons_release(), true),
                 Sdk140ConsentRuntime::executorFailed);
         endpoint = new Sdk140Endpoint(io, original::getApiUrl);
-        // getApiUrl also preserves the host's choice of certificate endpoint on 1.6.2.
+        // getApiUrl also preserves the host's choice of certificate endpoint on SDKs with bundled certificates.
         CoreTracerConfiguration.Builder builder = new CoreTracerConfiguration.Builder()
                 .provideApiUrl(endpoint::get)
                 .provideOverrideAppToken(original::getOverrideAppToken)
@@ -63,7 +63,7 @@ final class ConsentTracerApplication extends Application implements HasTracerCon
         if (core.getOverrideEnvironment$tracer_commons_release() != null) {
             builder.setOverrideEnvironment(core.getOverrideEnvironment$tracer_commons_release());
         }
-        if (!freshSession && "1.6.2".equals(Sdk140ConsentRuntime.sdkVersion())) {
+        if (!freshSession && Sdk140ConsentRuntime.hasTestIds(Sdk140ConsentRuntime.sdkVersion())) {
             builder.addInitialTestIds(core.getInitialTestIds$tracer_commons_release());
         }
         controlledCore = builder.build();

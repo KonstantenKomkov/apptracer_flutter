@@ -1,13 +1,13 @@
 # Platform matrix
 
-The table covers the published facade 2.1.0 and optional desktop adapter 2.0.0.
+The table covers the published facade 2.1.1 and optional desktop adapter 2.0.0.
 Each acceptance record identifies the SDK, hardware or emulator and build used.
 
 ## Summary
 
 | Platform | Backend | Dart errors | Native crashes | ANR / hangs | Crash-free | Status |
 |---|---|---|---|---|---|---|
-| Android | Tracer Android 1.6.2 via Pigeon | yes | JVM and native | Android 11+ | native SDK | [Device checks and SDK 1.6.2 limits](release-history.md#android-sdk-162-migration) |
+| Android | Tracer Android 1.7.0 via Pigeon | yes | JVM and native | Android 11+ | native SDK | [SDK 1.7.0 migration](release-history.md#android-sdk-170-migration) |
 | iOS | OKTracer 1.5.2 via Pigeon | yes | yes | native hang count | native sessions | [Physical-device acceptance](native-collection-consent.md) |
 | Web | Tracer HTTP ingest in Dart | yes | n/a | n/a | no | [Browser delivery, retry and limits](web-protocol.md) |
 | macOS arm64 | Sentry Flutter 10.6.0 / Cocoa 9.35.0 | handled, Flutter and async errors verified live on desktop 2.0.0 candidate | SIGABRT live on Cocoa 8.58.4 and locally on 9.35.0 | disabled | sessions disabled | [Live events, lifecycle and filters](macos-lifecycle-acceptance.md#task-11), [native symbols](macos-symbols-acceptance.md) |
@@ -18,10 +18,10 @@ Each acceptance record identifies the SDK, hardware or emulator and build used.
 Android, iOS and Web register with the facade by default. For macOS, Windows or Ubuntu, add the
 [hosted desktop package](desktop-migration.md). For Flutter Aurora, add the
 [source adapter](aurora-release.md) to the Aurora application.
-[Facade 2.1.0](publishing.md#flutter-210-release) requires platform interface
-`^0.3.2`, Web `^0.3.1`, Android `^0.5.0` and iOS `^0.3.0`. Web requires HTTP
+[Facade 2.1.1](publishing.md#android-sdk-170-release) requires platform interface
+`^0.3.2`, Web `^0.3.1`, Android `^0.5.1` and iOS `^0.3.0`. Web requires HTTP
 `^0.3.1`. Queue inspection and flushing are available for the HTTP transport.
-Other active adapters report `unsupported`. The [previous release](publishing.md#aurora-and-facade-200)
+Other active adapters report `unsupported`. [Version 2.0.0](publishing.md#aurora-and-facade-200)
 introduced the optional Aurora adapter.
 
 The [Android context checks](android-event-context.md) document which native values the adapter restores after each Dart report.
@@ -65,11 +65,11 @@ ANR dialog complained.
 
 | Item | Value | How it was checked |
 |---|---|---|
-| Runtime artefacts | `ru.ok.tracer:tracer-platform` (BOM), `tracer-crash-report`, `tracer-crash-report-native`, `tracer-heap-dumps`, `tracer-disk-usage`, `tracer-profiler-sampling`, `tracer-profiler-systrace` | [VK Nexus](https://nexus-external.vkteam.ru/repository/maven-tracer-public-exposed/) for 1.6.2 |
-| Integrated version | `1.6.2` | Release/R8 example build with the 1.6.2 crash reporter and its bundled CA certificates |
-| Gradle plugin | `id("ru.ok.tracer") version "1.6.2"` | VK Nexus for plugin and dependency resolution |
-| Tombstones | opt-in, Android 12+; only `tracer-crash-report` required | 1.5.2 `CrashReportConfiguration.Builder` and `ExitReporter` bytecode |
-| `minSdkVersion` | **21** | `AndroidManifest.xml` inside `tracer-commons-1.6.2.aar` |
+| Runtime artefacts | `ru.ok.tracer:tracer-platform` (BOM), `tracer-crash-report`, `tracer-crash-report-native`, `tracer-heap-dumps`, `tracer-disk-usage`, `tracer-profiler-sampling`, `tracer-profiler-systrace` | [Maven Central](https://repo.maven.apache.org/maven2/ru/ok/tracer/tracer-platform/1.7.0/tracer-platform-1.7.0.pom) |
+| Integrated version | `1.7.0` | [Release builds and Android 15 checks](publishing.md#android-sdk-170-release) |
+| Gradle plugin | `id("ru.ok.tracer") version "1.7.0"` | Maven Central plugin marker |
+| Tombstones | Enabled by default on Android 12+ with `tracer-crash-report` alone | 1.7.0 `CrashReportConfiguration` bytecode |
+| `minSdkVersion` | **21** | `AndroidManifest.xml` inside `tracer-commons-1.7.0.aar` |
 | Permissions added | `INTERNET`, `ACCESS_NETWORK_STATE` | same manifest |
 | Initialisation | automatic, through `ru.ok.tracer.startup.InitializationProvider` (a content provider) plus `TracerInitializer` | same manifest |
 | Configuration | `Application` implementing `ru.ok.tracer.HasTracerConfiguration`, or `Tracer.runtimeConfigs` seeded before `Tracer.init` runs | `javap` on `tracer-commons` |
@@ -79,13 +79,12 @@ ANR dialog complained.
 
 ### Why 1.4.0 remains the compatibility floor
 
-SDK 1.6.2 is the current build target. The default configuration retains support
-for hosts on 1.4.0; tombstones are available on 1.5.2/1.6.1/1.6.2 hosts.
-Deferred collection accepts only the explicitly inspected 1.4.0 / 1.5.2 / 1.6.1 / 1.6.2
-versions. Both 1.6.1 and 1.6.2 support resuming a native runtime pause through `enable`.
-Starting with `apptracer_flutter_android` 0.4.0, successful full cleanup in
-SDK 1.6.1 deferred mode permits a fresh session in the same process. Adapter 0.4.1 extends this to SDK 1.6.2. Automatic
-initialization and SDK 1.4.0/1.5.2 still require a new process after full cleanup.
+SDK 1.7.0 is the build target. The default configuration retains support
+for hosts on 1.4.0. Tombstones are opt-in on 1.5.2, 1.6.1 and 1.6.2.
+Deferred collection accepts only 1.4.0, 1.5.2, 1.6.1, 1.6.2 and 1.7.0.
+Versions 1.6.1, 1.6.2 and 1.7.0 support resuming a native runtime pause through
+`enable` and starting a fresh deferred session after successful full cleanup.
+Automatic initialization and SDK 1.4.0/1.5.2 still require a new process after full cleanup.
 See [task 23 acceptance](task-23-collection-lifecycle.md) and
 [release preparation](release-1.2.0.md). Historical bytecode facts below retain
 their original source versions; the 1.6.1 audit records the new checks.
@@ -230,7 +229,7 @@ bytecode:
 
 ### Android runtime pause and full cleanup
 
-`Tracer.disable()` is one-way on 1.4.0 and 1.5.2. On 1.6.1 and 1.6.2, an explicit resume can re-enable a paused SDK. Disabling only sets a flag. It does not establish uploader shutdown or native report deletion.
+`Tracer.disable()` is one-way on 1.4.0 and 1.5.2. On 1.6.1, 1.6.2 and 1.7.0, an explicit resume can re-enable a paused SDK. Disabling only sets a flag. It does not establish uploader shutdown or native report deletion.
 `isCollectionEnabled=false` only gates Dart in an automatic Android integration.
 Remove both startup providers for deferred bootstrap. The new lifecycle contract,
 its current native implementation gates, checked artifacts and backend support are

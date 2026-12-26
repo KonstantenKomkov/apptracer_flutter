@@ -301,12 +301,13 @@ Tracer заявляет, что данные хранятся в России, �
 освобождение при старте вызывает внутреннюю ошибку `unowned` в SDK. Объект не
 переиспользуется; очистка всей его памяти до выхода процесса не обещается.
 
-## Android tombstones (SDK 1.5.2)
+## Android tombstones
 
-Экспериментальный сбор системных tombstones на Android 12+ выключен по умолчанию.
-Он включается флагом `ru.apptracer.flutter.experimentalTombstoneEnabled` в манифесте
-или через `CrashReportConfiguration.Builder.setExperimentalTombstoneEnabled(true)`.
-Это нативные отчёты SDK: Dart `beforeSend` их не фильтрует.
+SDK 1.7.0 по умолчанию собирает системные tombstones на Android 12+ даже без
+`tracer-crash-report-native`. Dart `beforeSend` эти нативные отчёты не фильтрует.
+Чтобы отключить сбор, задайте `ru.apptracer.flutter.experimentalTombstoneEnabled`
+равным `false` в манифесте или вызовите `setTombstonesEnabled(false)` в собственной
+конфигурации SDK. Подробнее в [руководстве Android](android-guide.md#debug-and-native-crashes).
 
 При отложенном запуске флаг не заменяет явный `startCollection`. Очистка удаляет
 сохранённое состояние предыдущего запуска SDK, необходимое для формирования

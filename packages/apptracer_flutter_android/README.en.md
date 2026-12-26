@@ -47,13 +47,13 @@ silently. The first two also disable it:
 
 [Supported SDKs and minimum Android version](../../docs/platform-matrix.md#android).
 
-## Android tombstones (SDK 1.5.2)
+## Android tombstones
 
 [Manifest flag, custom Application and duplicate reports](../../docs/android-guide.en.md#debug-and-native-crashes).
 
-### Upgrading to Android SDK 1.6.2
+### Upgrading to Android SDK 1.7.0
 
-[Gradle setup](../../docs/android-guide.en.md) and [migration notes](../../docs/release-history.md#android-sdk-162-migration).
+[Gradle setup](../../docs/android-guide.en.md) and [migration notes](../../docs/release-history.md#android-sdk-170-migration).
 
 ## Runtime APIs in apptracer_flutter 1.2.0
 
