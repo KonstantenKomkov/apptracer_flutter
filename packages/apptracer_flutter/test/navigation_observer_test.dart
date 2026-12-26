@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:apptracer_flutter/apptracer_flutter.dart';
 import 'package:apptracer_flutter/src/tracer_client.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -21,12 +21,14 @@ void main() {
     final observer = TracerNavigatorObserver(
         filterName: (name) => name.startsWith('/user/') ? '/user/:id' : name);
     final key = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(WidgetsApp(
+      color: const Color(0xFF000000),
       navigatorKey: key,
       navigatorObservers: [observer],
-      home: const SizedBox(),
-      onGenerateRoute: (settings) => MaterialPageRoute<void>(
-          settings: settings, builder: (_) => const SizedBox()),
+      onGenerateRoute: (settings) => PageRouteBuilder<void>(
+        settings: settings,
+        pageBuilder: (_, __, ___) => const SizedBox(),
+      ),
     ));
     final nav = key.currentState!;
     unawaited(nav.pushNamed<void>('/user/private?secret=private',
